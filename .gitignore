@@ -1,0 +1,7 @@
+# TMDB script: raw API cache + the generated review report (regenerate any time)
+tools/.cache/
+tools/tmdb-report.md
+# Playwright screenshots
+tools/.e2e-out/
+node_modules/
+.env

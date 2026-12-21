@@ -4,33 +4,30 @@ A simple and interactive Marvel Cinematic Universe (MCU) checklist designed to h
 
 ## Features
 
-- Complete MCU watch checklist
-- Track watched and unwatched titles
-- Progress tracking
-- Clean and responsive interface
-- Runs entirely in the browser
-- No installation required
+- Poster-first grid: every title is a poster card with its order number, type, year, platform badge and a watched toggle
+- Home page with an overall progress ring and an "Up Next" card (one-tap "Mark watched")
+- Collapsible sections per phase / universe, each with `x / y`, a progress bar and "Mark phase watched" (with undo)
+- Sticky filters: search, universe, type, watched status, plus grid / list view
+- Detail panel (bottom sheet on mobile) with large art, overview, runtime, platforms and a watched toggle
+- Stats page: progress by type and phase, hours watched / left, a countdown to *Avengers: Doomsday*, and a fan rank
+- Shareable progress image (no poster art)
+- Keyboard accessible, respects `prefers-reduced-motion`
+- Runs entirely in the browser — static HTML/CSS/JS, no build step, login or backend
+- Progress is saved in your browser's localStorage (`marvel-watchlist-v3`) and never leaves your device
 
 ## Live Demo
 
-Visit the checklist here:
-
 https://viraj711.github.io/Marvel-Complete-Checklist/
+
+## Poster art
+
+Posters come from TMDB and are added by a one-time script you run locally with your own API key — see [`tools/README.md`](tools/README.md). Until you run it, cards show a styled title card instead of a poster.
 
 ## Technologies Used
 
-- HTML
-- CSS
-- JavaScript
+- HTML, CSS and JavaScript (single `index.html`, unminified, with section comments)
+- Self-hosted fonts in `fonts/` (Bebas Neue and Inter, both SIL OFL)
 
-## Usage
+## Credits
 
-1. Open the website.
-2. Mark titles as watched.
-3. Track your progress through the MCU.
-
-## License
-
-This project is intended for personal and educational use.
-
-Marvel and all related properties belong to Marvel Studios and The Walt Disney Company.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
