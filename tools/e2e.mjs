@@ -470,17 +470,32 @@ console.log('\nWhere to watch & IMDb');
     if (!(MOCK || haveWatch)) return;
     const r = await page.evaluate(() => {
       const it = ITEM_BY_ID.get('p3b-9');   // Spider-Man: Far From Home
-      return { nf: providerUrl(8, 'Netflix', it), yt: providerUrl(192, 'YouTube', it), pv: providerUrl(10, 'Amazon Video', it), jh: providerUrl(2336, 'JioHotstar', it), ch: providerUrl(1794, 'Starz Amazon Channel', it),
+      return { nf: providerUrl(8, 'Netflix', it), yt: providerUrl(192, 'YouTube', it), pv: providerUrl(10, 'Amazon Video', it), jh: providerUrl(2336, 'JioHotstar', it), jhHome: providerUrl(2336, 'JioHotstar', ITEM_BY_ID.get('a3')), ch: providerUrl(1794, 'Starz Amazon Channel', it),
                unknown: providerUrl(99999, 'Nobody', it), season: searchTitle({ title: 'Agents of S.H.I.E.L.D. — Season 5 (Eps 1–19)' }), sp: searchTitle({ title: 'Special: The Punisher — One Last Kill' }) };
     });
     assert.equal(r.nf, 'https://www.netflix.com/search?q=Spider-Man%3A%20Far%20From%20Home');
     assert.match(r.yt, /^https:\/\/www\.youtube\.com\/results\?search_query=Spider-Man/);
     assert.match(r.pv, /^https:\/\/www\.primevideo\.com\/search/);
-    assert.equal(r.jh, 'https://www.jiohotstar.com/');
+    assert.equal(r.jh, 'https://www.hotstar.com/in/movies/spider-man-far-from-home/1271663449/watch');   // the title's own JioHotstar page
     assert.match(r.ch, /primevideo\.com/);
+    assert.equal(r.jhHome, 'https://www.jiohotstar.com/');      // not found on JioHotstar → its home page
     assert.equal(r.unknown, null);
     assert.equal(r.season, 'Agents of S.H.I.E.L.D.');
     assert.equal(r.sp, 'The Punisher — One Last Kill');
+  });
+  await t('JioHotstar data: every link is a real /in/movies|shows/<name>/<id> page, and the buttons use it', async () => {
+    const hs = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/BEGIN HOTSTAR DATA \*\/(\{[\s\S]*?\})\/\* END HOTSTAR/)[1]);
+    if (!hs.links) return;                                    // script not run yet
+    const ids = new Set(ITEMS.map(i => i.id));
+    for (const [id, p] of Object.entries(hs.links)) { assert.ok(ids.has(id), 'unknown item ' + id); assert.match(p, /^\/in\/(movies|shows)\/[a-z0-9-]+\/\d+(\/watch)?$/, id); }
+    assert.ok(Object.keys(hs.links).length >= 100, 'few JioHotstar links');
+    if (MOCK) return;
+    await page.evaluate(() => document.querySelector('.card[data-item="p1-1"] .card-art').click());
+    await page.waitForSelector('#detail[open]');
+    await page.selectOption('#region-select', 'IN');           // JioHotstar is an India service
+    const hrefs = await page.$$eval('#detail a.prov', a => a.map(x => x.href));
+    assert.ok(hrefs.includes('https://www.hotstar.com' + hs.links['p1-1']), hrefs.join('\n'));
+    await page.keyboard.press('Escape');
   });
   if (MOCK) {
     await t('a provider with no known site is a plain label, not a link', async () => {

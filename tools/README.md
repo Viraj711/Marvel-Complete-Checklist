@@ -56,12 +56,30 @@ Provider chips go **straight to the service** (never through TMDB or JustWatch, 
 
 JustWatch attribution is required by TMDB and is in the footer and detail panel.
 
+### JioHotstar: open the title's own page
+
+The generic provider chip would only open JioHotstar's home page, so `fetch-hotstar.mjs` finds each title's own page. It reads JioHotstar's **public sitemaps** (the ones listed in its `robots.txt`; no search, no scraping, no key) and matches only the titles the watch data says are on JioHotstar in India. The result goes between `/* BEGIN HOTSTAR DATA */` and `/* END HOTSTAR DATA */` in `index.html`: item id → `/in/movies|shows/<name>/<id>` (movies use the `/watch` page when there is one; seasons open the whole show).
+
+```bash
+node tools/fetch-hotstar.mjs --dry-run   # preview, writes nothing (report in tools/hotstar-report.md)
+node tools/fetch-hotstar.mjs             # write it
+```
+
+Matching is deliberately strict: only an exact name (optionally with the year, or with "marvel-s-" in front) is written. A match that needed the title changed (e.g. "Fantastic Four (Fant4stic)"), a name used by two pages, and titles not in the sitemap are **listed in the report, not written**; those buttons open JioHotstar's home page. To accept one, put it in `tools/hotstar-overrides.json` (the report prints the line to copy):
+
+```json
+{ "overrides": { "ff4": { "path": "/in/movies/fantastic-four/1770001020" }, "xyz": { "none": true } } }
+```
+
+JioHotstar pages are drawn in the browser, so a page can't be checked by fetching it: the sitemap is the source of truth. Re-run this after `fetch-watch.mjs`.
+
 ## 3. Checks
 
 ```bash
 node tools/verify-data.mjs          # every ORIGINAL title/item still present, unchanged, same order (only the ADDED/CHANGED lists in the script may differ); storage key unchanged
 node tools/test-fetch-tmdb.mjs      # tests the TMDB script against a mock server (no network, no key)
 node tools/test-fetch-watch.mjs     # same for the where-to-watch / IMDb script
+node tools/test-fetch-hotstar.mjs   # same for the JioHotstar page-link script (mock sitemaps)
 node tools/e2e.mjs                  # browser checks + screenshots at 375/768/1440 (needs Playwright + Chromium)
 node tools/e2e.mjs --mock-posters   # same, with fake poster data injected (layout/CLS/lazy-load/fallback checks)
 node tools/e2e.mjs --images-only    # just the poster-image tests

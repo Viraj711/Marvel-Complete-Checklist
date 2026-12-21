@@ -5,3 +5,4 @@ tools/tmdb-report.md
 tools/.e2e-out/
 node_modules/
 .env
+tools/hotstar-report.md

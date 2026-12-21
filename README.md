@@ -8,7 +8,7 @@ A simple and interactive Marvel Cinematic Universe (MCU) checklist designed to h
 - Home page with an overall progress ring and an "Up Next" card (one-tap "Mark watched")
 - Collapsible sections per phase / universe, each with `x / y`, a progress bar and "Mark phase watched" (with undo)
 - Sticky filters: search, universe, type, watched status, plus grid / list view
-- Detail panel (bottom sheet on mobile) with large art, overview, runtime, region-aware where-to-watch (streaming / free / rent / buy) , an IMDb link and a watched toggle
+- Detail panel (bottom sheet on mobile) with large art, overview, runtime, region-aware where-to-watch (streaming / free / rent / buy; each button opens the service directly, and JioHotstar opens the title's own page), an IMDb link and a watched toggle
 - Stats page: progress by type and phase, hours watched / left, a countdown to *Avengers: Doomsday*, and a fan rank
 - Shareable progress image (no poster art)
 - Keyboard accessible, respects `prefers-reduced-motion`
