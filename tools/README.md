@@ -39,11 +39,29 @@ and re-run `node tools/fetch-tmdb.mjs` (cached responses make this fast). Repeat
 
 Then commit `index.html`. Images are loaded from `image.tmdb.org` at view time (w342 for cards, w780 for the detail panel); nothing is downloaded into the repo.
 
-## 2. Checks
+## 2. Where to watch + IMDb links (re-run any time)
+
+`fetch-watch.mjs` uses the TMDB ids that step 1 already stored — nothing is matched or guessed — and fetches each title's **IMDb id** and **where to watch** (TMDB watch providers; the data is supplied by JustWatch) for India, US, UK, Canada and Australia. It writes them between `/* BEGIN WATCH DATA */` and `/* END WATCH DATA */` in `index.html`.
+
+```bash
+export TMDB_API_KEY=your_key_here
+node tools/fetch-watch.mjs --dry-run    # preview + summary, writes nothing
+node tools/fetch-watch.mjs              # write it
+node tools/fetch-watch.mjs --refresh --regions IN,US   # ignore the cache / pick regions
+```
+
+Streaming catalogues change often, so re-run this now and then (and commit `index.html`); the page shows the "updated" date. The site picks the visitor's region from their browser language (falling back to the time zone, then US) and lets them change it in a title's detail panel.
+
+Provider chips open that title's TMDB "Where to watch" page for the chosen region, because the API offers no direct per-provider links. A title with no IMDb id on TMDB (two old shorts) gets an IMDb *search* link instead. Until this script has been run, the old static platform badges are shown and link to a JustWatch search.
+
+JustWatch attribution is required by TMDB and is in the footer and detail panel.
+
+## 3. Checks
 
 ```bash
 node tools/verify-data.mjs          # every ORIGINAL title/item still present, unchanged, same order (only the ADDED/CHANGED lists in the script may differ); storage key unchanged
 node tools/test-fetch-tmdb.mjs      # tests the TMDB script against a mock server (no network, no key)
+node tools/test-fetch-watch.mjs     # same for the where-to-watch / IMDb script
 node tools/e2e.mjs                  # browser checks + screenshots at 375/768/1440 (needs Playwright + Chromium)
 node tools/e2e.mjs --mock-posters   # same, with fake poster data injected (layout/CLS/lazy-load/fallback checks)
 node tools/e2e.mjs --images-only    # just the poster-image tests

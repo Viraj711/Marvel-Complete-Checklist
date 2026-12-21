@@ -8,7 +8,7 @@ A simple and interactive Marvel Cinematic Universe (MCU) checklist designed to h
 - Home page with an overall progress ring and an "Up Next" card (one-tap "Mark watched")
 - Collapsible sections per phase / universe, each with `x / y`, a progress bar and "Mark phase watched" (with undo)
 - Sticky filters: search, universe, type, watched status, plus grid / list view
-- Detail panel (bottom sheet on mobile) with large art, overview, runtime, platforms and a watched toggle
+- Detail panel (bottom sheet on mobile) with large art, overview, runtime, region-aware where-to-watch (streaming / free / rent / buy) , an IMDb link and a watched toggle
 - Stats page: progress by type and phase, hours watched / left, a countdown to *Avengers: Doomsday*, and a fan rank
 - Shareable progress image (no poster art)
 - Keyboard accessible, respects `prefers-reduced-motion`
@@ -21,7 +21,7 @@ https://viraj711.github.io/Marvel-Complete-Checklist/
 
 ## Poster art
 
-Posters come from TMDB and are added by a one-time script you run locally with your own API key — see [`tools/README.md`](tools/README.md). Until you run it, cards show a styled title card instead of a poster.
+Posters, IMDb ids and where-to-watch data come from TMDB (watch data by JustWatch) and are added by scripts you run locally with your own API key — see [`tools/README.md`](tools/README.md). Until you run it, cards show a styled title card instead of a poster.
 
 ## Technologies Used
 
@@ -30,4 +30,4 @@ Posters come from TMDB and are added by a one-time script you run locally with y
 
 ## Credits
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Where-to-watch data is provided by JustWatch via TMDB.
