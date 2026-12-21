@@ -510,9 +510,10 @@ console.log('\nStats');
     assert.equal(await c.page.$$eval('#type-pills > div', e => e.length), 4);
     assert.equal(await c.page.$$eval('#phase-bdown .phase-s-card', e => e.length), 15);
   });
-  await t('hours: ' + (MOCK ? 'computed from runtimes' : 'honestly shows "no data yet" when TMDB data is absent'), async () => {
+  const HAS_DATA = MOCK || !fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('/* BEGIN TMDB DATA */{}/* END TMDB DATA */');
+  await t('hours: ' + (HAS_DATA ? 'computed from runtimes' : 'honestly shows "no data yet" when TMDB data is absent'), async () => {
     const txt = await c.page.textContent('#hours-grid');
-    if (MOCK) assert.match(txt, /~\d/); else assert.match(txt, /—/);
+    if (HAS_DATA) assert.match(txt, /~\d/); else assert.match(txt, /—/);
   });
   await c.ctx.close();
 }
