@@ -885,7 +885,9 @@ html.no-splash #app { opacity: 1; }
 .prov:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
 .prov img { width: 24px; height: 24px; border-radius: 6px; object-fit: cover; flex: none; }
 .watch-empty { font-size: 13px; color: var(--text-2); }
-.watch-empty a { color: var(--text); text-underline-offset: 3px; }
+.prov.is-static { cursor: default; color: var(--text-2); }
+.prov.is-static:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--line); }
+.sbadge.prov-chip.is-static { cursor: default; filter: none; }
 .imdb-btn { justify-content: center; min-height: 44px; }
 
 /* platform badges (links). 44px hit area via ::after without growing the chip. */
@@ -1929,11 +1931,15 @@ const TMDB_IMG = 'https://image.tmdb.org/t/p';
 // Avengers: Doomsday scheduled release (confirm on the studio's site before relying on it)
 const DOOMSDAY = { title: 'Avengers: Doomsday', date: '2026-12-18' };
 
-// Fallback only (used until tools/fetch-watch.mjs has filled WATCH_DATA). The old per-platform
-// search URLs had gone stale (Hotstar and JioCinema merged into JioHotstar), so every fallback
-// badge now opens a JustWatch search for the title in your region instead.
+// Fallback only (used until tools/fetch-watch.mjs has filled WATCH_DATA): the original static
+// badges, now linking straight to the platform itself (no third-party page in between).
 const STREAM_URL = {
-  disney: 'jw', netflix: 'jw', prime: 'jw', jio: 'jw', sony: 'jw', apple: 'jw',
+  disney:  'https://www.jiohotstar.com/',
+  netflix: 'https://www.netflix.com/search?q=',
+  prime:   'https://www.primevideo.com/search/ref=atv_nb_sr?phrase=',
+  jio:     'https://www.jiohotstar.com/',
+  sony:    'https://www.sonyliv.com/',
+  apple:   'https://tv.apple.com/',
 };
 const STREAM_LABEL = {
   disney:  'Disney+ / JioHotstar',
@@ -2511,7 +2517,6 @@ function posterHTML(item, size = 'w342', eager = false) {
    region (the API offers no direct per-provider deep links).
 ════════════════════════════════════════════════════════ */
 const REGION_LABEL = { IN: 'India', US: 'United States', GB: 'United Kingdom', CA: 'Canada', AU: 'Australia' };
-const REGION_JW    = { IN: 'in', US: 'us', GB: 'uk', CA: 'ca', AU: 'au' };   // JustWatch URL prefixes
 const WATCH        = (WATCH_DATA && WATCH_DATA.titles) ? WATCH_DATA : null;
 const WATCH_REGIONS = (WATCH && Array.isArray(WATCH.regions) && WATCH.regions.length ? WATCH.regions : Object.keys(REGION_LABEL)).filter(r => REGION_LABEL[r]);
 
@@ -2524,8 +2529,54 @@ function guessRegion() {
 let region = WATCH_REGIONS.includes(prefs.region) ? prefs.region : guessRegion();
 
 const watchFor = item => (WATCH && item.tmdb && WATCH.titles[`${item.tmdb.mediaType}:${item.tmdb.tmdbId}`]) || null;
-const watchUrl = item => `https://www.themoviedb.org/${item.tmdb.mediaType}/${item.tmdb.tmdbId}/watch?locale=${region}`;
-const jwSearchUrl = item => `https://www.justwatch.com/${REGION_JW[region] || 'us'}/search?q=${encodeURIComponent(item.title)}`;
+
+/* Every provider chip goes STRAIGHT to the service (never via TMDB / JustWatch, which some networks
+   block). TMDB gives no per-service links, so each provider id maps to the service's own site:
+   [homepage, search URL with {q}] — a title search only where the service's pattern is well known,
+   otherwise its homepage. A provider that isn't mapped is shown as a plain label, not a link. */
+const PRIME = ['https://www.primevideo.com/', 'https://www.primevideo.com/search/ref=atv_nb_sr?phrase={q}'];
+const APPLE = ['https://tv.apple.com/'];
+const PROVIDER_SITE = {
+  8: ['https://www.netflix.com/', 'https://www.netflix.com/search?q={q}'], 1796: ['https://www.netflix.com/', 'https://www.netflix.com/search?q={q}'],
+  9: PRIME, 10: PRIME, 119: PRIME, 2100: PRIME, 613: PRIME,
+  2: APPLE, 350: APPLE, 2243: APPLE, 1855: APPLE, 2061: APPLE,
+  192: ['https://www.youtube.com/', 'https://www.youtube.com/results?search_query={q}'], 235: ['https://www.youtube.com/', 'https://www.youtube.com/results?search_query={q}'],
+  2528: ['https://tv.youtube.com/'],
+  3: ['https://play.google.com/store/movies', 'https://play.google.com/store/search?q={q}&c=movies'],
+  337: ['https://www.disneyplus.com/'],
+  2336: ['https://www.jiohotstar.com/'],
+  237: ['https://www.sonyliv.com/'], 2792: PRIME,
+  232: ['https://www.zee5.com/'],
+  1898: ['https://www.mxplayer.in/'],
+  7: ['https://athome.fandango.com/'], 35: ['https://rakuten.tv/'], 130: ['https://www.sky.com/'], 29: ['https://www.sky.com/'], 591: ['https://www.nowtv.com/'],
+  436: ['https://www.fetchtv.com.au/'], 538: ['https://watch.plex.tv/'], 331: ['https://www.flixfling.com/'],
+  257: ['https://www.fubo.tv/'], 15: ['https://www.hulu.com/'], 1899: ['https://www.hbomax.com/'], 43: ['https://www.starz.com/'],
+  230: ['https://www.crave.ca/'], 123: ['https://fxnow.fxnetworks.com/'], 486: ['https://www.spectrum.net/'], 385: ['https://binge.com.au/'],
+  134: ['https://www.foxtel.com.au/'], 21: ['https://www.stan.com.au/'], 41: ['https://www.itv.com/'], 2300: ['https://www.itv.com/'],
+  73: ['https://tubitv.com/'], 207: ['https://therokuchannel.roku.com/'], 246: ['https://7plus.com.au/'], 2383: ['https://www.philo.com/'],
+  82: ['https://10.com.au/'], 103: ['https://www.channel4.com/'], 182: ['https://www.hollywoodsuite.ca/'], 209: ['https://www.pbs.org/'],
+};
+/* Amazon / Apple "channel" add-ons (e.g. "Starz Amazon Channel") are watched inside Prime Video / Apple TV */
+function providerSite(id, name) {
+  if (PROVIDER_SITE[id]) return PROVIDER_SITE[id];
+  if (/ Amazon Channel$/.test(name)) return PRIME;
+  if (/ Apple TV channel$/i.test(name)) return APPLE;
+  return null;
+}
+/* "Agents of S.H.I.E.L.D. — Season 5 (Eps 1–19)" → "Agents of S.H.I.E.L.D." so searches find the show */
+const searchTitle = item => item.title.replace(/\s+—\s+Season\s+\d+.*$/i, '').replace(/\s*\((Eps?|Finish)[^)]*\)\s*$/i, '').replace(/^(Special Presentation|Special):\s*/i, '').trim();
+function providerUrl(id, name, item) {
+  const site = providerSite(id, name);
+  if (!site) return null;
+  return site[1] ? site[1].replace('{q}', encodeURIComponent(searchTitle(item))) : site[0];
+}
+/* the chip itself: a direct link, or a plain label when we have no official site for that provider */
+function provChip(id, item, cls, inner, extraLabel) {
+  const name = provName(id), url = providerUrl(id, name, item);
+  return url
+    ? `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"${extraLabel ? ` aria-label="${esc(extraLabel(name))}"` : ''}>${inner}${extraLabel ? '' : '<span class="sr-only"> (opens in a new tab)</span>'}</a>`
+    : `<span class="${cls} is-static" title="No direct link available for ${esc(name)}">${inner}</span>`;
+}
 
 /* IMDb page: the exact title when TMDB gave us an id (season entries open that season's episode
    list); otherwise an IMDb title search, so every item still has a working IMDb link. */
@@ -2544,32 +2595,32 @@ function shortProv(name) {
 }
 const provName = id => (WATCH.providers[id] && WATCH.providers[id].n) || 'Unknown';
 
-/* compact chips on a card: up to `limit` subscription providers, else Free / Rent-Buy, else nothing */
+/* compact chips on a card (up to `limit`): subscription providers first, then free, then rent/buy */
 function streamChips(item, limit) {
   const w = watchFor(item);
   if (w) {
     const r = w[region] || {};
     const label = REGION_LABEL[region];
-    // accessible name starts with the visible text (WCAG 2.5.3), then says what the link does
-    const mk = text => `<a class="sbadge prov-chip" href="${watchUrl(item)}" target="_blank" rel="noopener noreferrer"
-        aria-label="${esc(text)}: where to watch in ${label}, on TMDB (opens in a new tab)">${esc(text)}</a>`;
-    if (r.s && r.s.length) {
-      const shown = limit ? r.s.slice(0, limit) : r.s;
-      const more = limit && r.s.length > limit ? `<span class="sb-more" aria-label="${r.s.length - limit} more services">+${r.s.length - limit}</span>` : '';
-      return shown.map(id => mk(shortProv(provName(id)))).join('') + more;
-    }
-    if ((r.f && r.f.length) || (r.a && r.a.length)) return mk('Free');
-    if ((r.r && r.r.length) || (r.b && r.b.length)) return mk('Rent / Buy');
-    return '';
+    const picks = [];
+    [['s', ''], ['f', 'Free · '], ['a', 'Free · '], ['r', 'Rent · '], ['b', 'Buy · ']].forEach(([k, prefix]) =>
+      (r[k] || []).forEach(id => { if (!picks.some(p => p.id === id)) picks.push({ id, prefix }); }));
+    if (!picks.length) return '';
+    const shown = limit ? picks.slice(0, limit) : picks;
+    const more = limit && picks.length > limit ? `<span class="sb-more" aria-label="${picks.length - limit} more services">+${picks.length - limit}</span>` : '';
+    return shown.map(({ id, prefix }) => {
+      const text = prefix + shortProv(provName(id));
+      return provChip(id, item, 'sbadge prov-chip', esc(text), () => `${text}: open ${provName(id)} (${label}), opens in a new tab`);
+    }).join('') + more;
   }
-  // no WATCH_DATA for this title yet → the original static badges, now linking to a working search
+  // no WATCH_DATA for this title yet → the original static badges, linking straight to the platform
   const list = item.stream || [];
   const shown = limit ? list.slice(0, limit) : list;
-  const chips = shown.map(s => `<a class="sbadge ${s}" href="${jwSearchUrl(item)}" target="_blank" rel="noopener noreferrer"
-      aria-label="${STREAM_LABEL[s]}: find ${esc(item.title)} on JustWatch (opens in a new tab)">${STREAM_SHORT[s]}</a>`).join('');
+  const chips = shown.map(s => `<a class="sbadge ${s}" href="${staticStreamUrl(s, item)}" target="_blank" rel="noopener noreferrer"
+      aria-label="${STREAM_SHORT[s]}: open ${STREAM_LABEL[s]} (opens in a new tab)">${STREAM_SHORT[s]}</a>`).join('');
   const more = limit && list.length > limit ? `<span class="sb-more" aria-label="${list.length - limit} more platforms">+${list.length - limit}</span>` : '';
   return chips + more;
 }
+const staticStreamUrl = (s, item) => /[=]$/.test(STREAM_URL[s]) ? STREAM_URL[s] + encodeURIComponent(searchTitle(item)) : STREAM_URL[s];
 
 /* detail panel: full "Where to watch" for the chosen region, grouped */
 function watchListHTML(item) {
@@ -2577,7 +2628,7 @@ function watchListHTML(item) {
   if (!w) {
     const list = item.stream || [];
     return list.length
-      ? `<div class="sheet-streams">${list.map(s => `<a class="sbadge ${s}" href="${jwSearchUrl(item)}" target="_blank" rel="noopener noreferrer">${STREAM_LABEL[s]}<span class="sr-only"> (finds it on JustWatch, opens in a new tab)</span></a>`).join('')}</div>`
+      ? `<div class="sheet-streams">${list.map(s => `<a class="sbadge ${s}" href="${staticStreamUrl(s, item)}" target="_blank" rel="noopener noreferrer">${STREAM_LABEL[s]}<span class="sr-only"> (opens in a new tab)</span></a>`).join('')}</div>`
       : '<p class="watch-empty">No streaming information yet.</p>';
   }
   const r = w[region] || {};
@@ -2586,9 +2637,9 @@ function watchListHTML(item) {
     .map(([k, label]) => `<div class="prov-group"><span class="prov-label">${label}</span><div class="prov-row">${r[k].map(id => {
       const pr = WATCH.providers[id] || { n: 'Unknown' };
       const logo = pr.l ? `<img src="${TMDB_IMG}/w92${pr.l}" alt="" width="24" height="24" loading="lazy" decoding="async">` : '';
-      return `<a class="prov" href="${watchUrl(item)}" target="_blank" rel="noopener noreferrer">${logo}<span>${esc(pr.n)}</span><span class="sr-only"> (opens TMDB's where-to-watch page in a new tab)</span></a>`;
+      return provChip(id, item, 'prov', `${logo}<span>${esc(pr.n)}</span>`);
     }).join('')}</div></div>`).join('');
-  return groups || `<p class="watch-empty">Not listed for streaming, rent or buy in ${REGION_LABEL[region]} right now. <a href="${watchUrl(item)}" target="_blank" rel="noopener noreferrer">Check TMDB<span class="sr-only"> (opens in a new tab)</span></a></p>`;
+  return groups || `<p class="watch-empty">Not listed for streaming, rent or buy in ${REGION_LABEL[region]} right now.</p>`;
 }
 function watchBlockHTML(item) {
   const options = WATCH ? WATCH_REGIONS.map(c => `<option value="${c}"${c === region ? ' selected' : ''}>${REGION_LABEL[c]}</option>`).join('') : '';
@@ -2597,7 +2648,7 @@ function watchBlockHTML(item) {
   return `<div class="watch-block">
       <div class="watch-head"><span class="sheet-label">Where to watch</span>${picker}</div>
       <div id="watch-list">${watchListHTML(item)}</div>
-      ${watchFor(item) ? `<p class="sheet-credit">Availability by JustWatch, via TMDB${WATCH.fetched ? ' · updated ' + esc(WATCH.fetched) : ''}. Streaming catalogues change, so check before you plan a binge.</p>` : ''}
+      ${watchFor(item) ? `<p class="sheet-credit">Availability data: JustWatch via TMDB${WATCH.fetched ? ' · updated ' + esc(WATCH.fetched) : ''}. Buttons open the service directly. Catalogues change, so check before you plan a binge.</p>` : ''}
     </div>`;
 }
 
