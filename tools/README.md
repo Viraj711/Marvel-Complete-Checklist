@@ -52,7 +52,7 @@ node tools/fetch-watch.mjs --refresh --regions IN,US   # ignore the cache / pick
 
 Streaming catalogues change often, so re-run this now and then (and commit `index.html`); the page shows the "updated" date. The site picks the visitor's region from their browser language (falling back to the time zone, then US) and lets them change it in a title's detail panel.
 
-Provider chips open that title's TMDB "Where to watch" page for the chosen region, because the API offers no direct per-provider links. A title with no IMDb id on TMDB (two old shorts) gets an IMDb *search* link instead. Until this script has been run, the old static platform badges are shown and link to a JustWatch search.
+Provider chips go **straight to the service** (never through TMDB or JustWatch, which some networks block). TMDB doesn't supply per-service links, so `index.html` has a `PROVIDER_SITE` table mapping each provider id to its own site: Netflix, Prime Video, YouTube and Google Play open a search for the title, the rest open the service's home page, and a provider with no official site in the table is shown as a plain label. If a new provider shows up after a re-run, add it to `PROVIDER_SITE` (the e2e test lists any that are unmapped). A title with no IMDb id on TMDB (two old shorts) gets an IMDb *search* link instead. Until this script has been run, the old static platform badges are shown and link to a JustWatch search.
 
 JustWatch attribution is required by TMDB and is in the footer and detail panel.
 

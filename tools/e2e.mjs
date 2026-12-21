@@ -58,9 +58,9 @@ const mockWatch = () => {
   const titles = {};
   ITEMS.forEach((i, n) => {
     const k = (i.type === 'film' || i.type === 'short' ? 'movie' : 'tv') + ':1';
-    titles[k] = { imdb: 'tt0000001', IN: { s: [1], r: [2] }, US: { s: [3, 1], b: [2] }, GB: { a: [1] } };
+    titles[k] = { imdb: 'tt0000001', IN: { s: [8], r: [192] }, US: { s: [337, 8], b: [10, 9999] }, GB: { a: [9999] } };
   });
-  return { fetched: '2026-01-01', regions: ['IN', 'US', 'GB', 'CA', 'AU'], providers: { 1: { n: 'Mock Stream', l: null }, 2: { n: 'Mock Store', l: null }, 3: { n: 'Disney Plus', l: null } }, titles };
+  return { fetched: '2026-01-01', regions: ['IN', 'US', 'GB', 'CA', 'AU'], providers: { 8: { n: 'Netflix', l: null }, 10: { n: 'Amazon Video', l: null }, 192: { n: 'YouTube', l: null }, 337: { n: 'Disney Plus', l: null }, 9999: { n: 'Mystery Service', l: null } }, titles };
 };
 const posterSvg = (id, w, h) => {
   const hh = hue(id);
@@ -442,7 +442,7 @@ console.log('\nWhere to watch & IMDb');
       await page.selectOption('#region-select', 'US');
       assert.match(await page.textContent('#watch-list'), /Disney Plus/);
       await page.selectOption('#region-select', 'IN');
-      assert.match(await page.textContent('#watch-list'), /Mock Stream/);
+      assert.match(await page.textContent('#watch-list'), /Netflix/);
       await page.selectOption('#region-select', 'US');
       await page.keyboard.press('Escape');
       assert.match(await page.textContent('.card[data-item="p1-1"] .card-streams'), /Disney\+/);   // "Disney Plus" is shortened
@@ -450,12 +450,49 @@ console.log('\nWhere to watch & IMDb');
       assert.match(await page.textContent('.card[data-item="p1-1"] .card-streams'), /Disney\+/);
     });
   }
-  await t('card chips link to the title\'s TMDB "where to watch" page, never to the old stale search URLs', async () => {
+  await t('where-to-watch buttons go STRAIGHT to the service: never via TMDB or JustWatch', async () => {
     await page.waitForSelector('.card');
-    const hrefs = await page.$$eval('.card .sbadge', e => e.map(a => a.href));
-    if (MOCK || haveWatch) { assert.ok(hrefs.length > 20, 'few chips'); hrefs.forEach(h => assert.match(h, /^https:\/\/www\.themoviedb\.org\/(movie|tv)\/\d+\/watch\?locale=[A-Z]{2}$/)); }
-    assert.equal(await page.$$eval('a[href*="jiocinema"], a[href*="hotstar.com"]', e => e.length), 0);
+    const hrefs = await page.$$eval('.card a.sbadge', e => e.map(a => a.href));
+    if (MOCK || haveWatch) { assert.ok(hrefs.length > 20, 'few chips'); hrefs.forEach(h => assert.match(h, /^https:\/\//)); }
+    const all = await page.$$eval('.card a.sbadge, #detail a.prov, #detail a.sbadge', e => e.map(a => a.href));
+    all.forEach(h => assert.doesNotMatch(h, /themoviedb\.org|justwatch\.com|hotstar\.com\/in\/search|jiocinema/, h));
   });
+  await t('every provider in the data maps to its own site, except a short, known list shown as plain labels', async () => {
+    if (MOCK || !haveWatch) return;
+    const unmapped = await page.evaluate(() => Object.entries(WATCH.providers).filter(([id, p]) => !providerSite(+id, p.n)).map(([, p]) => p.n).sort());
+    // these have no official site we are sure of, so they render as plain labels (not links)
+    const allowed = ['CosmoGo', 'Club Illico', 'VI movies and tv', 'JustWatch TV Store', 'Fawesome', 'Hollywood Suite Amazon Channel', 'Starz Roku Premium Channel', 'Hollywood Suite'];
+    const unexpected = unmapped.filter(n => !allowed.includes(n) && !/ Amazon Channel$/.test(n));
+    assert.deepEqual(unexpected, []);
+    assert.ok(unmapped.length <= 12, unmapped.join(', '));
+  });
+  await t('provider links: Netflix / Prime / YouTube search the title, others open the service home page', async () => {
+    if (!(MOCK || haveWatch)) return;
+    const r = await page.evaluate(() => {
+      const it = ITEM_BY_ID.get('p3b-9');   // Spider-Man: Far From Home
+      return { nf: providerUrl(8, 'Netflix', it), yt: providerUrl(192, 'YouTube', it), pv: providerUrl(10, 'Amazon Video', it), jh: providerUrl(2336, 'JioHotstar', it), ch: providerUrl(1794, 'Starz Amazon Channel', it),
+               unknown: providerUrl(99999, 'Nobody', it), season: searchTitle({ title: 'Agents of S.H.I.E.L.D. — Season 5 (Eps 1–19)' }), sp: searchTitle({ title: 'Special: The Punisher — One Last Kill' }) };
+    });
+    assert.equal(r.nf, 'https://www.netflix.com/search?q=Spider-Man%3A%20Far%20From%20Home');
+    assert.match(r.yt, /^https:\/\/www\.youtube\.com\/results\?search_query=Spider-Man/);
+    assert.match(r.pv, /^https:\/\/www\.primevideo\.com\/search/);
+    assert.equal(r.jh, 'https://www.jiohotstar.com/');
+    assert.match(r.ch, /primevideo\.com/);
+    assert.equal(r.unknown, null);
+    assert.equal(r.season, 'Agents of S.H.I.E.L.D.');
+    assert.equal(r.sp, 'The Punisher — One Last Kill');
+  });
+  if (MOCK) {
+    await t('a provider with no known site is a plain label, not a link', async () => {
+      await page.evaluate(() => document.querySelector('.card[data-item="p1-1"] .card-art').click());
+      await page.waitForSelector('#detail[open]');
+      await page.selectOption('#region-select', 'US');
+      const el = await page.$('#detail .prov.is-static');
+      assert.ok(el, 'Mystery Service should render as a static label');
+      assert.equal(await el.evaluate(n => n.tagName), 'SPAN');
+      await page.keyboard.press('Escape');
+    });
+  }
   await t('every detail panel has an IMDb link (sampled across all phases)', async () => {
     await page.reload(); await page.waitForSelector('#app:not([inert])');
     const sample = ITEMS.filter((_, i) => i % 9 === 0).map(i => i.id);
