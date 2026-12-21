@@ -3,37 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07070b">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Every Marvel film, series, cartoon and special in one chronological watchlist. Track your progress.">
 <title>Marvel Universe — Complete Chronological Watchlist</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Skip the splash on repeat visits in the same session, and for reduced-motion users. */
+(function () {
+  try {
+    if (sessionStorage.getItem('marvel-splash-seen') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('no-splash');
+    }
+  } catch (e) {}
+})();
+</script>
 <style>
 
 /* ════════════════════════════════════════════════════════
-   ROOT VARIABLES
+   FONTS (self-hosted, SIL OFL — see fonts/LICENSE-*.txt)
 ════════════════════════════════════════════════════════ */
-:root {
-  --red: #C0392B;
-  --red-bright: #E74C3C;
-  --red-glow: rgba(231, 76, 60, 0.3);
-  --gold: #D4A017;
-  --bg: #06060f;
-  --bg2: #0b0b18;
-  --bg3: #111120;
-  --bg4: #17172a;
-  --border: rgba(255, 255, 255, 0.07);
-  --border2: rgba(255, 255, 255, 0.13);
-  --text: #e8e0d0;
-  --text2: #a09880;
-  --muted: #555;
-  --subtler: #333;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/bebas-neue-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/inter-latin-wght-normal.woff2') format('woff2');
 }
 
 /* ════════════════════════════════════════════════════════
-   BASE RESET
+   DESIGN TOKENS
+════════════════════════════════════════════════════════ */
+:root {
+  /* surfaces — near-black */
+  --bg:      #07070b;
+  --bg-2:    #0e0e15;
+  --bg-3:    #151520;
+  --bg-4:    #1e1e2c;
+
+  /* lines */
+  --line:    rgba(255, 255, 255, 0.09);
+  --line-2:  rgba(255, 255, 255, 0.18);
+
+  /* text (all ≥ 4.5:1 on --bg … --bg-4) */
+  --text:    #f4f1ea;
+  --text-2:  #c4bfb2;
+  --text-3:  #9f9bad;
+
+  /* Marvel red accent */
+  --red:       #d81f26;   /* fills behind white text */
+  --red-hi:    #ff4a50;   /* red used as text / lines on dark */
+  --red-glow:  rgba(255, 74, 80, 0.35);
+
+  /* gold = completed */
+  --gold:      #f5c542;
+  --gold-ink:  #1b1400;
+  --gold-soft: rgba(245, 197, 66, 0.14);
+
+  --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --font-body:    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --radius:    14px;
+  --nav-h:     56px;
+  --ease:      cubic-bezier(0.22, 1, 0.36, 1);
+
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+
+  /* set from JS: height of nav + sticky filter bar */
+  --sticky-offset: 120px;
+}
+
+/* ════════════════════════════════════════════════════════
+   BASE
 ════════════════════════════════════════════════════════ */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -42,15 +94,72 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-html { scroll-behavior: smooth; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+html.modal-open { overflow: hidden; }
 
 body {
-  font-family: 'Rajdhani', sans-serif;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
   background: var(--bg);
   color: var(--text);
   min-height: 100dvh;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+
+h1, h2, h3 { font-weight: 400; }
+
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px; left: 8px;
+  z-index: 10000;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left:  calc(clamp(12px, 3vw, 32px) + var(--safe-left));
+  padding-right: calc(clamp(12px, 3vw, 32px) + var(--safe-right));
 }
 
 #bg-canvas {
@@ -61,7 +170,7 @@ body {
 }
 
 /* ════════════════════════════════════════════════════════
-   SPLASH SCREEN
+   SPLASH (short, skippable)
 ════════════════════════════════════════════════════════ */
 #splash {
   position: fixed;
@@ -72,110 +181,83 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
 }
-
-#splash.hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+#splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+html.no-splash #splash { display: none; }
 
 .marvel-box {
-  background: var(--red-bright);
+  background: var(--red);
   padding: 10px 24px 8px;
   border-radius: 4px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(54px, 12vw, 96px);
   color: #fff;
   letter-spacing: 8px;
   line-height: 1;
   position: relative;
   overflow: hidden;
-  animation: boxIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  box-shadow: 0 0 80px rgba(231, 76, 60, 0.7), 0 0 200px rgba(231, 76, 60, 0.3);
+  animation: boxIn 0.45s var(--ease) both;
+  box-shadow: 0 0 80px rgba(216, 31, 38, 0.6), 0 0 200px rgba(216, 31, 38, 0.25);
   margin-bottom: 20px;
 }
-
 .marvel-box::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%);
-  animation: shine 1.8s 0.4s ease both;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.2) 50%, transparent 60%);
   transform: translateX(-100%);
+  animation: shine 0.9s 0.25s ease both;
 }
-
-@keyframes boxIn {
-  from { transform: scaleX(0.05); opacity: 0; }
-  to   { transform: scaleX(1);    opacity: 1; }
-}
-
-@keyframes shine {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(220%); }
-}
-
 .splash-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 5px;
-  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.38em;
   text-transform: uppercase;
+  color: var(--text-3);
   opacity: 0;
-  animation: fadeUp 0.5s 0.55s ease both;
+  animation: fadeUp 0.4s 0.3s ease both;
   margin-bottom: 4px;
 }
-
 .splash-title {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(22px, 5vw, 40px);
-  color: var(--text);
   letter-spacing: 4px;
-  text-align: center;
   opacity: 0;
-  animation: fadeUp 0.5s 0.7s ease both;
+  animation: fadeUp 0.4s 0.4s ease both;
 }
-
 .splash-bar-wrap {
-  width: min(280px, 70vw);
+  width: min(260px, 70vw);
   height: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 2px;
-  margin-top: 32px;
+  margin-top: 28px;
   overflow: hidden;
   opacity: 0;
-  animation: fadeUp 0.4s 0.9s ease both;
+  animation: fadeUp 0.3s 0.5s ease both;
 }
-
 .splash-bar {
   height: 100%;
-  width: 0%;
-  background: linear-gradient(90deg, var(--red), var(--red-bright));
-  border-radius: 2px;
-  animation: loadBar 1.8s 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+  width: 0;
+  background: var(--red-hi);
+  animation: loadBar 0.75s 0.5s ease both;
 }
-
-.splash-loading {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--muted);
-  margin-top: 10px;
+.splash-skip {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.08em;
   opacity: 0;
-  animation: fadeUp 0.4s 1s ease both;
+  animation: fadeUp 0.3s 0.6s ease both;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes loadBar {
-  0%   { width: 0%; }
-  60%  { width: 75%; }
-  100% { width: 100%; }
-}
+@keyframes boxIn   { from { transform: scaleX(0.05); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes shine   { from { transform: translateX(-100%); } to { transform: translateX(220%); } }
+@keyframes fadeUp  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes loadBar { from { width: 0; } to { width: 100%; } }
 
 /* ════════════════════════════════════════════════════════
    APP SHELL
@@ -185,10 +267,13 @@ body {
   z-index: 1;
   min-height: 100dvh;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.4s ease;
 }
-
 #app.visible { opacity: 1; }
+html.no-splash #app { opacity: 1; }
+
+.page { display: none; }
+.page.active { display: block; }
 
 /* ════════════════════════════════════════════════════════
    TOP NAVIGATION
@@ -197,1104 +282,1184 @@ body {
   position: sticky;
   top: 0;
   z-index: 500;
-  background: rgba(6, 6, 15, 0.93);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  padding-left: calc(16px + var(--safe-left));
-  padding-right: calc(16px + var(--safe-right));
+  background: rgba(7, 7, 11, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
   padding-top: var(--safe-top);
 }
-
 .nav-inner {
-  max-width: 1100px;
-  margin: 0 auto;
   display: flex;
   align-items: center;
-  height: 54px;
-  gap: 0;
+  height: var(--nav-h);
+  gap: 4px;
 }
-
 .nav-logo {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px 0 0;
+  margin-right: 8px;
+  background: none;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
   letter-spacing: 3px;
   color: #fff;
-  margin-right: 24px;
   flex-shrink: 0;
-  cursor: pointer;
-  transition: color 0.2s;
 }
-.nav-logo:hover { color: var(--red-bright); }
-.nav-logo span { color: var(--red-bright); }
+.nav-logo span { color: var(--red-hi); }
+.nav-logo:hover { color: var(--red-hi); }
 
-.nav-tabs {
-  display: flex;
-  flex: 1;
-  height: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
+.nav-tabs { display: flex; flex: 1; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .nav-tabs::-webkit-scrollbar { display: none; }
 
 .nav-tab {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 16px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--muted);
-  cursor: pointer;
-  border: none;
-  background: none;
+  min-height: 44px;
   height: 100%;
-  border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
   white-space: nowrap;
-  flex-shrink: 0;
+  transition: color 0.2s;
 }
-.nav-tab:hover { color: var(--text2); }
-.nav-tab.active { color: #fff; border-bottom-color: var(--red-bright); }
-
-.nav-pct-wrap {
-  margin-left: auto;
-  flex-shrink: 0;
-  text-align: right;
-}
-.nav-pct {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px;
-  color: var(--red-bright);
-  line-height: 1;
-}
-.nav-pct-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 2px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-/* ════════════════════════════════════════════════════════
-   PAGE SYSTEM
-════════════════════════════════════════════════════════ */
-.page { display: none; }
-.page.active { display: block; }
-
-/* ════════════════════════════════════════════════════════
-   HOME PAGE
-════════════════════════════════════════════════════════ */
-#page-home {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 16px calc(80px + var(--safe-bottom));
-  padding-left: calc(16px + var(--safe-left));
-  padding-right: calc(16px + var(--safe-right));
-}
-
-.home-hero {
-  padding: 56px 0 40px;
-  text-align: center;
-}
-
-.home-eyebrow {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 6px;
-  color: var(--red);
-  text-transform: uppercase;
-  margin-bottom: 14px;
-}
-
-.home-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(52px, 11vw, 110px);
-  line-height: 0.88;
-  color: #fff;
-  letter-spacing: 4px;
-  text-shadow: 0 0 100px rgba(231, 76, 60, 0.25);
-  margin-bottom: 18px;
-}
-.home-title .accent {
-  color: var(--red-bright);
-  display: block;
-}
-
-.home-desc {
-  font-size: 18px;
-  color: var(--text2);
-  max-width: 480px;
-  margin: 0 auto 32px;
-  line-height: 1.5;
-  font-weight: 300;
-}
-
-.home-cta {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.btn-primary {
-  background: var(--red-bright);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 13px 28px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 0 20px rgba(231, 76, 60, 0.3);
-}
-.btn-primary:hover {
-  background: #ff5544;
-  box-shadow: 0 0 32px rgba(231, 76, 60, 0.5);
-  transform: translateY(-1px);
-}
-
-.btn-secondary {
-  background: transparent;
-  color: var(--text2);
-  border: 1px solid var(--border2);
-  border-radius: 8px;
-  padding: 13px 28px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.btn-secondary:hover { border-color: var(--text2); color: #fff; }
-
-/* Stats row */
-.home-stats-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin: 40px 0;
-}
-
-.home-stat-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 16px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.home-stat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
-.home-stat-card::before {
+.nav-tab::after {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--accent, var(--red-bright));
+  left: 14px; right: 14px; bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--red-hi);
+  transform: scaleX(0);
+  transition: transform 0.25s var(--ease);
 }
+.nav-tab:hover { color: var(--text); }
+.nav-tab[aria-current='page'] { color: #fff; }
+.nav-tab[aria-current='page']::after { transform: scaleX(1); }
 
-.home-stat-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 48px;
-  line-height: 1;
-  color: #fff;
-  margin-bottom: 4px;
-}
-.home-stat-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 3px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
+.nav-pct-wrap { margin-left: auto; text-align: right; flex-shrink: 0; padding-left: 8px; }
+.nav-pct { font-family: var(--font-display); font-size: 26px; line-height: 1; color: var(--red-hi); }
+.nav-pct.is-complete { color: var(--gold); }
+.nav-pct-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); }
 
-/* Ring + phase bars */
-.home-ring-section {
-  display: flex;
+/* ════════════════════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 48px;
-  margin-bottom: 48px;
-  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.btn-primary { background: var(--red); color: #fff; box-shadow: 0 6px 24px rgba(216, 31, 38, 0.35); }
+.btn-primary:hover { background: #ee2a31; box-shadow: 0 8px 32px rgba(255, 74, 80, 0.45); }
+.btn-ghost { background: rgba(255, 255, 255, 0.04); border-color: var(--line-2); color: var(--text); }
+.btn-ghost:hover { border-color: var(--text-2); background: rgba(255, 255, 255, 0.08); }
+.btn-gold { background: var(--gold); color: var(--gold-ink); }
+.btn-gold:hover { filter: brightness(1.08); }
+.btn-danger { background: transparent; border-color: var(--line-2); color: var(--text-2); }
+.btn-danger:hover { border-color: var(--red-hi); color: var(--red-hi); }
+.btn-sm { min-height: 44px; padding: 0 16px; font-size: 12px; }
 
-.big-ring-wrap {
+/* ════════════════════════════════════════════════════════
+   HERO (home)
+════════════════════════════════════════════════════════ */
+.hero {
   position: relative;
-  width: 180px;
-  height: 180px;
-  flex-shrink: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
 }
-.big-ring-wrap svg { transform: rotate(-90deg); }
-
-.big-ring-pct {
+/* CSS art shown when there is no TMDB backdrop */
+.hero-bg {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  z-index: -3;
+  background:
+    radial-gradient(1100px 520px at 85% -10%, rgba(216, 31, 38, 0.5), transparent 62%),
+    radial-gradient(700px 500px at 0% 105%, rgba(245, 197, 66, 0.10), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.028) 0 2px, transparent 2px 16px),
+    linear-gradient(180deg, #14090c, var(--bg));
 }
-.big-ring-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 52px;
-  color: #fff;
-  line-height: 1;
-}
-.big-ring-sub {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 3px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-.home-phase-bars {
-  flex: 1;
-  min-width: 220px;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.phase-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-.phase-bar-row:hover .pbr-name { color: #fff; }
-
-.pbr-name {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 1px;
-  color: var(--muted);
-  text-transform: uppercase;
-  width: 88px;
-  flex-shrink: 0;
-  transition: color 0.2s;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pbr-track {
-  flex: 1;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.pbr-fill {
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
   height: 100%;
-  border-radius: 2px;
-  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: 0;
+  transition: opacity 0.9s ease;
 }
-.pbr-count {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 13px;
-  color: var(--text2);
-  width: 38px;
-  text-align: right;
-  flex-shrink: 0;
+.hero-bg-img.is-loaded { opacity: 0.5; }
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, var(--bg) 0%, rgba(7, 7, 11, 0.78) 42%, rgba(7, 7, 11, 0.35) 100%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 45%);
 }
 
-/* Section header */
-.section-hd {
-  display: flex;
+.hero-grid {
+  display: grid;
+  gap: 32px;
+  padding-top: 40px;
+  padding-bottom: 48px;
   align-items: center;
-  gap: 14px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--red-hi);
+  margin-bottom: 10px;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 12vw, 132px);
+  line-height: 0.86;
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 0 0 90px rgba(255, 74, 80, 0.28);
   margin-bottom: 16px;
 }
-.section-hd-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 26px;
-  color: #fff;
-  letter-spacing: 2px;
-}
-.section-hd-line {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
+.hero-title span { display: block; color: var(--red-hi); }
+.hero-desc { max-width: 460px; color: var(--text-2); font-size: 17px; margin-bottom: 24px; }
 
-/* Up Next cards */
-.next-cards {
+.hero-progress { display: flex; align-items: center; gap: 24px; margin-bottom: 28px; }
+
+.ring { position: relative; width: 156px; height: 156px; flex-shrink: 0; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 9; }
+.ring-fill  {
+  fill: none; stroke: url(#ring-grad); stroke-width: 9; stroke-linecap: round;
+  stroke-dasharray: 477.52; stroke-dashoffset: 477.52;
+  transition: stroke-dashoffset 0.9s var(--ease);
+}
+.ring.is-complete .ring-fill { stroke: var(--gold); }
+.ring-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-num { font-family: var(--font-display); font-size: 50px; line-height: 1; color: #fff; }
+.ring.is-complete .ring-num { color: var(--gold); }
+.ring-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-3); }
+
+.hero-figures { display: grid; gap: 4px; }
+.hero-figures strong { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1; color: #fff; }
+.hero-figures span { color: var(--text-2); font-size: 14px; }
+.hero-figures .hf-left { margin-top: 8px; }
+.hero-figures .hf-left strong { font-size: 28px; color: var(--text-2); }
+
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Up Next card */
+.upnext-label {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.14em;
+  color: var(--text-2);
+  margin-bottom: 10px;
+}
+.upnext-card {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 10px;
-  margin-bottom: 48px;
-}
-
-.next-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  grid-template-columns: minmax(120px, 38%) 1fr;
+  gap: 18px;
   padding: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-  border-left: 3px solid var(--accent, var(--red));
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(30, 30, 44, 0.86), rgba(14, 14, 21, 0.92));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 74, 80, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
-.next-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-  border-color: var(--accent, var(--red));
+.upnext-poster {
+  display: block; width: 100%;
+  padding: 0; border: 0; background: none; border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
 }
+.upnext-body { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; }
+.upnext-phase { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--phase-accent, var(--red-hi)); }
+.upnext-title { font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); line-height: 0.98; letter-spacing: 0.02em; color: #fff; overflow-wrap: anywhere; }
+.upnext-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--text-2); font-size: 13px; }
+.upnext-note { color: var(--text-3); font-size: 13px; font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.upnext-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.upnext-actions .btn { flex: 1 1 140px; }
+.upnext-done { padding: 28px 12px; text-align: center; color: var(--gold); font-family: var(--font-display); font-size: 30px; grid-column: 1 / -1; }
 
-.nc-phase {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-bottom: 5px;
-  opacity: 0.8;
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: 1.1fr 1fr; gap: 56px; padding-top: 64px; padding-bottom: 72px; }
+  .upnext-card { grid-template-columns: minmax(150px, 42%) 1fr; }
 }
-.nc-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  line-height: 1.2;
-  margin-bottom: 5px;
-}
-.nc-meta {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  color: var(--muted);
-  display: flex;
-  gap: 8px;
+@media (max-width: 420px) {
+  .hero-progress { gap: 16px; }
+  .ring { width: 128px; height: 128px; }
+  .ring-num { font-size: 40px; }
+  .upnext-card { gap: 12px; padding: 12px; }
 }
 
 /* ════════════════════════════════════════════════════════
-   WATCHLIST PAGE
+   HOME — stat cards, queue, section progress
 ════════════════════════════════════════════════════════ */
-#page-watchlist {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 0 12px calc(80px + var(--safe-bottom));
-  padding-left: calc(12px + var(--safe-left));
-  padding-right: calc(12px + var(--safe-right));
-}
+.home-body { padding-top: 32px; padding-bottom: calc(72px + var(--safe-bottom)); }
 
-/* Sticky controls bar */
-.wl-controls {
-  position: sticky;
-  top: 54px;
-  z-index: 100;
-  background: rgba(6, 6, 15, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: 10px 0 8px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 10px;
+.home-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 40px; }
+.stat-tile {
+  position: relative; overflow: hidden;
+  padding: 18px 16px;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
 }
+.stat-tile::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--accent, var(--red-hi)); }
+.stat-num { font-family: var(--font-display); font-size: 46px; line-height: 1; color: #fff; }
+.stat-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); margin-top: 4px; }
 
-.wl-search-wrap {
-  position: relative;
-  margin-bottom: 8px;
-}
-.wl-search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 14px;
-  color: var(--muted);
-  pointer-events: none;
-}
+.section-hd { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.section-hd h2 { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.08em; color: #fff; }
+.section-hd::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
-#search {
-  width: 100%;
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  padding: 9px 12px 9px 36px;
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 16px;
-  font-weight: 500;
-  outline: none;
-  transition: border-color 0.2s;
-  -webkit-appearance: none;
-}
-#search:focus { border-color: rgba(231, 76, 60, 0.5); }
-#search::placeholder { color: var(--muted); }
-
-/* Scrollable filter row */
-.filter-row {
-  display: flex;
-  gap: 6px;
+/* queue = the next few unwatched */
+.queue {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(132px, 1fr);
+  gap: 12px;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding-bottom: 2px;
+  scroll-snap-type: x proximity;
+  padding-bottom: 10px;
+  margin-bottom: 40px;
 }
-.filter-row::-webkit-scrollbar { display: none; }
-
-.filter-btn {
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  border-radius: 6px;
-  padding: 6px 11px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-  flex-shrink: 0;
-  min-height: 34px;
-  display: flex;
-  align-items: center;
+.queue-card {
+  scroll-snap-align: start;
+  display: block;
+  text-align: left;
+  padding: 0;
+  background: none;
+  border: 0;
+  min-width: 0;
 }
-.filter-btn:hover { border-color: var(--border2); color: var(--text); }
-.filter-btn.active { background: var(--red); border-color: var(--red-bright); color: #fff; }
-.filter-btn:active { opacity: 0.7; }
-
-.reset-btn {
-  background: transparent;
-  border: 1px solid var(--subtler);
-  color: var(--subtler);
-  border-radius: 6px;
-  padding: 6px 11px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-  flex-shrink: 0;
-  min-height: 34px;
-  display: flex;
-  align-items: center;
+.queue-card .poster { transition: transform 0.25s var(--ease), box-shadow 0.25s; }
+.queue-title { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.queue-meta { font-size: 12px; color: var(--text-3); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .queue-card:hover .poster { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--red-hi); }
 }
-.reset-btn:hover { border-color: var(--red); color: var(--red); }
 
-/* ── Phase blocks ── */
-.phase {
-  margin-bottom: 8px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  transition: border-color 0.2s;
-}
-.phase:hover { border-color: rgba(255, 255, 255, 0.11); }
-
-.phase-header {
-  display: flex;
+.phase-bars { display: grid; gap: 4px; margin-bottom: 40px; }
+.pbr {
+  display: grid;
+  grid-template-columns: minmax(110px, 190px) 1fr 54px;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  cursor: pointer;
-  background: var(--bg2);
-  border-left: 3px solid var(--phase-accent, var(--red));
-  user-select: none;
-  transition: background 0.2s;
-  min-height: 56px;
+  min-height: 44px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--text-2);
 }
-.phase-header:hover { background: var(--bg3); }
-.phase-header:active { opacity: 0.85; }
+.pbr:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
+.pbr-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbr-track { height: 6px; background: rgba(255, 255, 255, 0.07); border-radius: 6px; overflow: hidden; }
+.pbr-fill { height: 100%; border-radius: 6px; background: var(--phase-accent, var(--red-hi)); transition: width 0.6s var(--ease); }
+.pbr.is-complete .pbr-fill { background: var(--gold); }
+.pbr-count { font-family: var(--font-display); font-size: 20px; text-align: right; color: var(--text-2); }
+.pbr.is-complete .pbr-count { color: var(--gold); }
 
-.phase-meta { flex: 1; min-width: 0; }
-
-.phase-era {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 3px;
-  color: var(--phase-accent, var(--red));
-  opacity: 0.75;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-.phase-name {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 15px;
-  letter-spacing: 1.5px;
-  color: #fff;
-  line-height: 1.2;
-  word-break: break-word;
+@media (max-width: 640px) {
+  .home-stats-row { grid-template-columns: repeat(2, 1fr); }
+  .stat-num { font-size: 38px; }
+  .pbr { grid-template-columns: minmax(96px, 150px) 1fr 48px; gap: 8px; }
 }
 
-.phase-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+/* ════════════════════════════════════════════════════════
+   WATCHLIST — sticky filter bar
+════════════════════════════════════════════════════════ */
+#page-watchlist { padding-bottom: calc(72px + var(--safe-bottom)); }
+
+.filterbar {
+  position: sticky;
+  top: calc(var(--nav-h) + var(--safe-top));
+  z-index: 400;
+  background: rgba(7, 7, 11, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0 8px;
+  margin-bottom: 20px;
+}
+.fb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.fb-search { position: relative; flex: 1 1 0; min-width: 0; order: 1; }
+.fb-search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+#search {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px 0 42px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  font-size: 16px;            /* 16px stops iOS zooming on focus */
+  -webkit-appearance: none;
+  appearance: none;
+}
+#search::placeholder { color: var(--text-3); }
+#search:focus-visible { border-color: var(--gold); outline-offset: 0; }
+
+.fb-toggle {
+  order: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px;
+  background: var(--bg-3); border: 1px solid var(--line-2); border-radius: 12px;
+  font-size: 14px; font-weight: 600;
+}
+.fb-count {
+  min-width: 22px; height: 22px; padding: 0 6px;
+  display: inline-grid; place-items: center;
+  background: var(--red); color: #fff; border-radius: 11px; font-size: 12px; font-weight: 700;
+}
+.fb-count:empty { display: none; }
+
+.seg { order: 3; display: inline-flex; padding: 2px; gap: 2px; background: var(--bg-3); border: 1px solid var(--line-2); border-radius: 12px; }
+.seg button {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  background: none; border: 0; border-radius: 9px; color: var(--text-3);
+}
+.seg button svg { width: 20px; height: 20px; }
+.seg button[aria-pressed='true'] { background: var(--red); color: #fff; }
+
+.fb-filters { order: 4; flex: 1 1 100%; display: none; gap: 8px; flex-wrap: wrap; }
+.fb-filters.open { display: flex; }
+.fb-filters select {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 0 36px 0 14px;
+  background: var(--bg-3);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c4bfb2' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.fb-filters select option { background: #15151f; color: var(--text); }
+.fb-filters select.is-active { border-color: var(--red-hi); }
+
+.fb-status {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 28px; margin-top: 4px;
+  font-size: 13px; color: var(--text-2);
+}
+.fb-status button { min-height: 44px; margin: -8px 0; padding: 0 4px; background: none; border: 0; color: var(--red-hi); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 760px) {
+  .fb-toggle { display: none; }
+  .fb-filters { display: flex; }
+  .fb-filters select { flex: 1 1 140px; }
+  .fb-filters .btn-danger { flex: 0 0 auto; padding: 0 16px; }
+}
+/* wide screens: search, filters, layout switch and reset share ONE row (shorter sticky bar) */
+@media (min-width: 1040px) {
+  .fb-row { flex-wrap: nowrap; }
+  .fb-search { flex: 1 1 240px; }
+  .fb-filters { display: contents; }
+  .fb-filters select { order: 2; flex: 0 0 190px; width: 190px; }
+  .fb-filters .btn-danger { order: 4; }
 }
 
-.phase-count {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 18px;
-  color: var(--phase-accent, var(--red));
-  line-height: 1;
-  text-align: right;
+/* ════════════════════════════════════════════════════════
+   WATCHLIST — collapsible phases
+════════════════════════════════════════════════════════ */
+.phase {
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--bg-2), rgba(14, 14, 21, 0.6));
+  scroll-margin-top: calc(var(--sticky-offset) + 8px);
+}
+.phase.is-complete { border-color: rgba(245, 197, 66, 0.35); }
+
+.phase-head { display: grid; gap: 4px; padding: 6px; }
+.phase-h { display: block; }
+
+.phase-toggle {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; min-height: 68px;
+  padding: 10px 14px;
+  background: none; border: 0; border-radius: 13px;
+  border-left: 4px solid var(--phase-accent, var(--red-hi));
+  text-align: left; color: inherit;
+}
+.phase-toggle:hover { background: rgba(255, 255, 255, 0.035); }
+.pt-text { flex: 1; min-width: 0; }
+.pt-era { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--phase-accent, var(--red-hi)); }
+.pt-name { display: block; font-family: var(--font-display); font-size: 24px; line-height: 1.05; letter-spacing: 0.04em; color: #fff; overflow-wrap: anywhere; }
+.pt-prog { width: 112px; flex-shrink: 0; text-align: right; }
+.pt-count { display: block; font-family: var(--font-display); font-size: 24px; line-height: 1; color: var(--text); }
+.pt-bar { display: block; height: 5px; margin-top: 5px; background: rgba(255, 255, 255, 0.09); border-radius: 5px; overflow: hidden; }
+.pt-bar i { display: block; height: 100%; background: var(--phase-accent, var(--red-hi)); border-radius: 5px; transition: width 0.45s var(--ease); }
+.phase.is-complete .pt-count { color: var(--gold); }
+.phase.is-complete .pt-bar i { background: var(--gold); }
+.pt-chev { width: 20px; height: 20px; color: var(--text-3); flex-shrink: 0; transition: transform 0.25s var(--ease); }
+.phase-toggle[aria-expanded='true'] .pt-chev { transform: rotate(180deg); }
+
+.phase-mark { width: 100%; }
+@media (min-width: 760px) {
+  .phase-head { grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding-right: 14px; }
+  .phase-mark { width: auto; }
+}
+@media (max-width: 520px) {
+  .pt-prog { width: 78px; }
+  .pt-name { font-size: 21px; }
 }
 
-.mini-bar-wrap {
-  width: 44px;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.07);
-  border-radius: 2px;
-  margin-top: 3px;
-}
-.mini-bar-fill {
-  height: 100%;
-  background: var(--phase-accent, var(--red));
-  border-radius: 2px;
-  transition: width 0.4s ease;
-}
+.phase-body { padding: 6px 14px 20px; }
+.phase-body[hidden] { display: none; }
 
-.chevron {
-  color: var(--subtler);
-  font-size: 11px;
-  transition: transform 0.25s;
-  flex-shrink: 0;
+/* ════════════════════════════════════════════════════════
+   POSTERS
+════════════════════════════════════════════════════════ */
+.poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-3);
+  container-type: inline-size;
+  isolation: isolate;
+  transition: filter 0.3s;
 }
-.phase.open .chevron { transform: rotate(180deg); }
-
-.phase-items { display: none; background: var(--bg); }
-.phase.open .phase-items { display: block; }
-
-/* ── Item rows ── */
-.item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  transition: background 0.15s;
-  min-height: 50px;
-}
-.item:hover { background: rgba(255, 255, 255, 0.025); }
-.item:active { background: rgba(255, 255, 255, 0.04); }
-.item.watched { background: rgba(0, 40, 0, 0.18); }
-
-.item-order {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: var(--subtler);
-  width: 26px;
-  flex-shrink: 0;
-  text-align: right;
-  padding-top: 3px;
-  line-height: 1;
-}
-
-.cb {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  border: 1.5px solid var(--muted);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  background: transparent;
-  margin-top: 1px;
-}
-.item.watched .cb {
-  background: var(--phase-accent, var(--red));
-  border-color: var(--phase-accent, var(--red));
-  box-shadow: 0 0 10px rgba(192, 57, 43, 0.4);
-}
-
-.cb-check {
-  color: #fff;
-  font-size: 10px;
-  font-weight: 900;
+.poster-img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity 0.4s ease;
 }
-.item.watched .cb-check { opacity: 1; }
+.poster-img.is-loaded { opacity: 1; }
 
-.item-body { flex: 1; min-width: 0; }
+/* styled fallback card: always sits underneath, shown if the image is missing or fails */
+.poster-fallback {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 10% 9%;
+  background: #14141d;
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--phase-accent, #888) 42%, #14141d) 0%, #0c0c13 72%);
+  text-align: left;
+  overflow: hidden;
+}
+.poster-fallback::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 14px);
+  pointer-events: none;
+}
+.pf-type { position: relative; font-size: 11px; font-size: clamp(9px, 5.4cqw, 12px); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
+.pf-title {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 26px; font-size: clamp(18px, 13cqw, 40px);
+  line-height: 0.98; letter-spacing: 0.02em; color: #fff;
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pf-year { position: relative; font-size: 12px; font-size: clamp(10px, 6cqw, 13px); font-weight: 600; color: rgba(255, 255, 255, 0.82); }
 
-.item-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 2px;
+/* ════════════════════════════════════════════════════════
+   CARD GRID
+════════════════════════════════════════════════════════ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 8px;
 }
+@media (min-width: 600px)  { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 840px)  { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1360px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
-.type-icon {
-  font-size: 12px;
-  opacity: 0.45;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.item-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.25;
-  transition: color 0.2s;
-  word-break: break-word;
-}
-.item.watched .item-title {
-  color: var(--subtler);
-  text-decoration: line-through;
-}
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; }
 
-.item-year {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 1px;
-  color: var(--phase-accent, var(--red));
-  background: rgba(192, 57, 43, 0.1);
-  border-radius: 3px;
-  padding: 2px 5px;
-  flex-shrink: 0;
-  margin-top: 2px;
+.card-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0; border: 0; background: none;
+  border-radius: 12px;
+  text-align: left;
 }
-.item.watched .item-year { opacity: 0.3; }
-
-.item-note {
-  font-size: 12px;
-  color: var(--muted);
-  font-style: italic;
-  line-height: 1.35;
-  margin-bottom: 5px;
-}
-.item.watched .item-note { opacity: 0.4; }
-
-/* Streaming badges */
-.streaming-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 3px;
+.card-art .poster { transition: transform 0.28s var(--ease), box-shadow 0.28s, filter 0.3s; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-art:hover .poster { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--red-hi); }
 }
 
-.sbadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.chip {
+  position: absolute;
+  display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 8px;
-  border-radius: 4px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 7.5px;
-  letter-spacing: 0.5px;
-  font-weight: 700;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.15s;
-  border: 1px solid transparent;
-  white-space: nowrap;
-  text-transform: uppercase;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; line-height: 1.5;
+  pointer-events: none;
 }
-.sbadge:hover { transform: translateY(-1px); filter: brightness(1.2); }
-.sbadge:active { transform: translateY(0); }
+.chip svg { width: 12px; height: 12px; }
+.chip-order { top: 8px; left: 8px; font-variant-numeric: tabular-nums; }
+.chip-type  { bottom: 8px; left: 8px; text-transform: uppercase; letter-spacing: 0.1em; }
 
-.sbadge .sd {
-  width: 5px;
-  height: 5px;
+.card-check {
+  position: absolute; top: 8px; right: 8px;
+  width: 30px; height: 30px;
+  display: grid; place-items: center;
   border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
+  background: var(--gold); color: var(--gold-ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  transform: scale(0.4); opacity: 0;
+  transition: transform 0.25s var(--ease), opacity 0.2s;
+  pointer-events: none;
 }
+.card-check svg { width: 16px; height: 16px; }
+.card.is-watched .card-check { transform: scale(1); opacity: 1; }
+.card.is-watched .poster { filter: saturate(0.55) brightness(0.62); }
+.card.is-watched .card-title { color: var(--text-2); }
 
-.sbadge.disney  { background: rgba(15, 40, 100, 0.4);  color: #5a9eff; border-color: rgba(90, 158, 255, 0.3); }
-.sbadge.netflix { background: rgba(229, 9, 20, 0.14);  color: #ff4d4d; border-color: rgba(229, 9, 20, 0.3); }
-.sbadge.prime   { background: rgba(0, 168, 225, 0.12); color: #00b8f5; border-color: rgba(0, 168, 225, 0.3); }
-.sbadge.jio     { background: rgba(35, 90, 220, 0.12); color: #5599ff; border-color: rgba(35, 90, 220, 0.3); }
-.sbadge.sony    { background: rgba(0, 120, 215, 0.12); color: #3399ff; border-color: rgba(0, 120, 215, 0.28); }
-.sbadge.apple   { background: rgba(255, 255, 255, 0.05); color: #ccc; border-color: rgba(255, 255, 255, 0.13); }
+.card-info { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; flex: 1; }
+.card-title {
+  font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--text);
+  overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 2.5em;
+}
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 26px; font-size: 12px; color: var(--text-2); }
+.meta-order, .meta-type { display: none; }
+.card-year { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-more { font-size: 11px; color: var(--text-3); }
 
-.item-right {
-  flex-shrink: 0;
-  padding-top: 2px;
+/* platform badges (links). 44px hit area via ::after without growing the chip. */
+.sbadge {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; min-height: 24px;
+  border-radius: 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em; text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent;
+  transition: filter 0.15s, transform 0.15s;
 }
-.type-badge {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 1px;
-  color: var(--subtler);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
+.sbadge::after { content: ''; position: absolute; inset: -10px -4px; }
+.sbadge:hover { filter: brightness(1.25); }
+.sbadge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sbadge.disney  { background: rgba(40, 90, 200, 0.28);  color: #8db8ff; border-color: rgba(120, 170, 255, 0.35); }
+.sbadge.netflix { background: rgba(229, 9, 20, 0.2);    color: #ff8a8a; border-color: rgba(255, 90, 90, 0.4); }
+.sbadge.prime   { background: rgba(0, 168, 225, 0.18);  color: #6fd6ff; border-color: rgba(0, 168, 225, 0.4); }
+.sbadge.jio     { background: rgba(60, 110, 235, 0.22); color: #9dbcff; border-color: rgba(110, 150, 255, 0.4); }
+.sbadge.sony    { background: rgba(0, 120, 215, 0.22);  color: #7cc1ff; border-color: rgba(70, 160, 240, 0.4); }
+.sbadge.apple   { background: rgba(255, 255, 255, 0.08); color: #e3e3e3; border-color: rgba(255, 255, 255, 0.22); }
 
-.empty {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--muted);
-  font-size: 18px;
-  font-style: italic;
+/* watched toggle */
+.watch-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 44px;
+  margin-top: auto;
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
+.watch-btn:hover { border-color: var(--text-2); }
+.wb-box {
+  width: 20px; height: 20px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border: 2px solid var(--text-3); border-radius: 6px;
+  transition: background 0.2s, border-color 0.2s;
+}
+.wb-box svg { width: 12px; height: 12px; opacity: 0; transition: opacity 0.2s; }
+.watch-btn[aria-pressed='true'] { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+.watch-btn[aria-pressed='true'] .wb-box { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.watch-btn[aria-pressed='true'] .wb-box svg { opacity: 1; }
+
+/* grid cards already show type + year in chips/meta, so the fallback keeps only the title there */
+.card-art .pf-type, .card-art .pf-year { visibility: hidden; }
+
+/* ════════════════════════════════════════════════════════
+   LIST VIEW
+════════════════════════════════════════════════════════ */
+.grid.is-list { grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 1100px) { .grid.is-list { grid-template-columns: 1fr 1fr; } }
+
+.is-list .card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 10px 8px 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.is-list .card.is-watched { background: var(--gold-soft); border-color: rgba(245, 197, 66, 0.25); }
+.is-list .card-art .poster { border-radius: 8px; }
+.is-list .pf-type, .is-list .pf-year { display: none; }
+.is-list .poster-fallback { padding: 8%; justify-content: center; }
+.is-list .pf-title { font-size: 11px; line-height: 1.05; -webkit-line-clamp: 5; }
+.is-list .chip, .is-list .card-check { display: none; }
+.is-list .card-info { padding-top: 0; flex-direction: row; align-items: center; gap: 12px; display: contents; }
+.is-list .card-text { display: block; min-width: 0; }
+.is-list .card-title { min-height: 0; -webkit-line-clamp: 2; font-size: 15px; }
+.is-list .meta-order, .is-list .meta-type { display: inline; }
+.is-list .meta-order { font-variant-numeric: tabular-nums; color: var(--text-3); }
+.is-list .watch-btn { width: 44px; padding: 0; margin: 0; }
+.is-list .wb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ════════════════════════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════════════════════════ */
+.empty { text-align: center; padding: 72px 20px; color: var(--text-2); }
+.empty h2 { font-family: var(--font-display); font-size: 34px; color: #fff; letter-spacing: 0.06em; margin-bottom: 8px; }
+.empty .btn { margin-top: 18px; }
+
+/* ════════════════════════════════════════════════════════
+   DETAIL PANEL (bottom sheet on mobile, modal on desktop)
+════════════════════════════════════════════════════════ */
+dialog {
+  border: 0; padding: 0;
+  background: transparent; color: inherit;
+  max-width: none; max-height: none;
+  overflow: visible;
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+#detail { width: 100%; margin: auto 0 0; }
+.sheet {
+  position: relative;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 18px calc(22px + var(--safe-bottom));
+  background: linear-gradient(180deg, var(--bg-4), var(--bg-2));
+  border: 1px solid var(--line-2); border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  animation: sheetUp 0.35s var(--ease);
+}
+@keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet::before { /* grab handle */
+  content: ''; display: block; width: 44px; height: 4px; margin: -10px auto 14px;
+  border-radius: 4px; background: var(--line-2);
+}
+.sheet-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line-2); border-radius: 50%;
+  color: var(--text);
+}
+.sheet-close svg { width: 20px; height: 20px; }
+.sheet-close:hover { background: rgba(255, 255, 255, 0.14); }
+
+.sheet-grid { display: grid; grid-template-columns: minmax(110px, 36%) 1fr; gap: 16px; }
+.sheet-art .poster { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); border-radius: 14px; }
+.sheet-head { min-width: 0; padding-right: 36px; }
+.sheet-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--phase-accent, var(--red-hi)); margin-bottom: 4px; }
+.sheet-title { font-family: var(--font-display); font-size: clamp(30px, 8vw, 46px); line-height: 0.96; letter-spacing: 0.02em; color: #fff; overflow-wrap: anywhere; margin-bottom: 10px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.fact { padding: 3px 10px; border-radius: 20px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--text-2); }
+.fact.is-gold { background: var(--gold-soft); border-color: rgba(245, 197, 66, 0.4); color: var(--gold); }
+
+.sheet-text { grid-column: 1 / -1; display: grid; gap: 14px; }
+.sheet-overview { color: var(--text-2); font-size: 15px; line-height: 1.6; }
+.sheet-note { color: var(--text-2); font-size: 14px; font-style: italic; padding-left: 12px; border-left: 3px solid var(--phase-accent, var(--red-hi)); }
+.sheet-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+.sheet-streams { display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet-streams .sbadge { min-height: 44px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+.sheet-streams .sbadge::after { inset: 0; }
+.sheet-credit { font-size: 12px; color: var(--text-3); }
+.sheet .watch-btn { min-height: 52px; font-size: 15px; }
+
+@media (min-width: 760px) {
+  #detail { width: min(900px, 92vw); margin: auto; }
+  .sheet { padding: 32px; border: 1px solid var(--line-2); border-radius: 24px; max-height: 88dvh; animation-name: sheetIn; }
+  .sheet::before { display: none; }
+  .sheet-grid { grid-template-columns: 300px 1fr; gap: 32px; align-items: start; }
+  .sheet-text { grid-column: 2; grid-row: 1; }
+  .sheet-art { grid-row: 1 / span 2; }
+  .sheet-head { grid-column: 2; grid-row: 1; }
+  .sheet-grid { grid-template-rows: auto 1fr; }
+  .sheet-text { grid-row: 2; align-content: start; }
+  .sheet-close { top: 16px; right: 16px; }
+}
+@keyframes sheetIn { from { transform: translateY(14px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ════════════════════════════════════════════════════════
    STATS PAGE
 ════════════════════════════════════════════════════════ */
-#page-stats {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 16px calc(80px + var(--safe-bottom));
-  padding-left: calc(16px + var(--safe-left));
-  padding-right: calc(16px + var(--safe-right));
-}
+#page-stats .wrap { padding-top: 24px; padding-bottom: calc(72px + var(--safe-bottom)); }
+.stats-hero { text-align: center; padding: 28px 0 32px; }
+.stats-hero h1 { font-family: var(--font-display); font-size: clamp(44px, 9vw, 84px); letter-spacing: 0.06em; line-height: 1; color: #fff; }
+.stats-hero p { color: var(--text-2); margin-top: 6px; }
 
-.stats-hero {
-  text-align: center;
-  padding: 32px 0 40px;
-}
-.stats-hero-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(38px, 8vw, 72px);
-  color: #fff;
-  letter-spacing: 4px;
-}
-.stats-hero-sub {
-  font-size: 16px;
-  color: var(--text2);
-  margin-top: 4px;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-  margin-bottom: 32px;
-}
-
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 36px; }
+@media (min-width: 640px)  { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .stats-grid { grid-template-columns: repeat(6, 1fr); } }
 .stat-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 22px 18px;
-  position: relative;
-  overflow: hidden;
+  position: relative; overflow: hidden;
+  padding: 20px 18px;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
 }
-.stat-card::after {
-  content: '';
-  position: absolute;
-  bottom: -20px;
-  right: -20px;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: var(--accent, var(--red-bright));
-  opacity: 0.05;
-}
+.stat-card::after { content: ''; position: absolute; right: -22px; bottom: -22px; width: 84px; height: 84px; border-radius: 50%; background: var(--accent, var(--red-hi)); opacity: 0.08; }
+.stat-card-num { font-family: var(--font-display); font-size: 48px; line-height: 1; color: var(--accent, #fff); }
+.stat-card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-3); margin-top: 4px; }
+.stat-card-sub { font-size: 12px; color: var(--text-3); margin-top: 6px; }
 
-.stat-card-num {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 52px;
-  line-height: 1;
-  color: var(--accent, #fff);
-  margin-bottom: 4px;
-}
-.stat-card-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  letter-spacing: 2px;
-  color: var(--muted);
-  text-transform: uppercase;
-}
+.panel-row { display: grid; gap: 14px; margin-bottom: 36px; }
+@media (min-width: 840px) { .panel-row { grid-template-columns: 1fr 1fr; } }
+.panel { padding: 22px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 18px; }
+.panel h2 { font-family: var(--font-display); font-size: 26px; letter-spacing: 0.08em; color: #fff; margin-bottom: 4px; }
+.panel-sub { color: var(--text-2); font-size: 13px; margin-bottom: 14px; }
 
-.phase-bdown-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 10px;
-  margin-bottom: 32px;
-}
+.countdown { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.countdown-num { font-family: var(--font-display); font-size: 84px; line-height: 0.9; color: var(--red-hi); }
+.countdown-unit { font-size: 14px; font-weight: 600; color: var(--text-2); max-width: 22ch; }
+.countdown-date { margin-top: 10px; font-size: 13px; color: var(--text-3); }
 
+.rank-now { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.rank-badge { width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--gold-soft); border: 2px solid var(--gold); color: var(--gold); font-family: var(--font-display); font-size: 28px; }
+.rank-name { font-family: var(--font-display); font-size: 34px; line-height: 1; letter-spacing: 0.04em; color: var(--gold); }
+.rank-next { font-size: 13px; color: var(--text-2); }
+.ladder { display: grid; gap: 4px; margin-top: 6px; }
+.ladder li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; font-size: 13px; color: var(--text-3); }
+.ladder li::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text-3); flex-shrink: 0; }
+.ladder li.done { color: var(--text-2); }
+.ladder li.done::before { background: var(--gold); border-color: var(--gold); }
+.ladder li.now { background: var(--gold-soft); color: var(--gold); font-weight: 700; }
+.ladder li.now::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(245, 197, 66, 0.2); }
+.ladder .ladder-at { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 12px; }
+
+.type-rows { display: grid; gap: 14px; }
+.type-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.type-row-name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.type-row-name svg { width: 18px; height: 18px; color: var(--text-3); }
+.type-row-count { font-family: var(--font-display); font-size: 22px; color: var(--text-2); }
+.bar { height: 8px; background: rgba(255, 255, 255, 0.08); border-radius: 8px; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 8px; background: var(--red-hi); transition: width 0.7s var(--ease); }
+.bar.is-complete i { background: var(--gold); }
+.type-row-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+
+.hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hours-cell strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 44px; line-height: 1; color: #fff; }
+.hours-cell span { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); }
+.hours-note { margin-top: 12px; font-size: 12px; color: var(--text-3); }
+
+.phase-bdown { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-bottom: 36px; }
 .phase-s-card {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent, var(--red));
-  border-radius: 10px;
   padding: 14px 16px;
+  background: var(--bg-2); border: 1px solid var(--line);
+  border-left: 4px solid var(--phase-accent, var(--red-hi));
+  border-radius: 12px;
 }
-.phase-s-name {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: #fff;
-  margin-bottom: 8px;
-}
-.phase-s-bar-wrap {
-  height: 5px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 3px;
-  overflow: hidden;
-  margin-bottom: 7px;
-}
-.phase-s-bar-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.phase-s-meta {
-  display: flex;
-  justify-content: space-between;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 8px;
-  color: var(--muted);
-}
+.phase-s-name { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.04em; color: #fff; margin-bottom: 8px; line-height: 1.1; }
+.phase-s-meta { display: flex; justify-content: space-between; margin-top: 7px; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.phase-s-card .bar i { background: var(--phase-accent, var(--red-hi)); }
+.phase-s-card.is-complete .bar i { background: var(--gold); }
 
-.type-pills {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-.type-pill {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 130px;
-}
-.tp-icon { font-size: 22px; }
-.tp-num { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: #fff; line-height: 1; }
-.tp-label { font-family: 'JetBrains Mono', monospace; font-size: 7px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
-.tp-watched { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--red-bright); }
+.share-panel { text-align: center; padding: 28px 18px; border-radius: 18px; background: linear-gradient(135deg, rgba(216, 31, 38, 0.18), var(--bg-2)); border: 1px solid var(--line-2); }
+.share-panel h2 { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.08em; color: #fff; }
+.share-panel p { color: var(--text-2); margin: 4px auto 16px; max-width: 46ch; font-size: 14px; }
 
 /* ════════════════════════════════════════════════════════
-   TOAST & FOOTER
+   SHARE DIALOG
+════════════════════════════════════════════════════════ */
+#share-dialog { width: min(560px, 94vw); margin: auto; }
+#share-dialog .sheet { border: 1px solid var(--line-2); border-radius: 22px; padding: 22px; animation-name: sheetIn; }
+#share-dialog .sheet::before { display: none; }
+#share-dialog h2 { font-family: var(--font-display); font-size: 30px; letter-spacing: 0.08em; color: #fff; margin-bottom: 12px; padding-right: 44px; }
+#share-canvas { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #000; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.share-actions .btn { flex: 1 1 150px; }
+
+/* ════════════════════════════════════════════════════════
+   TOAST
 ════════════════════════════════════════════════════════ */
 .toast {
   position: fixed;
-  bottom: calc(24px + var(--safe-bottom));
   left: 50%;
-  transform: translateX(-50%) translateY(80px);
-  background: var(--bg3);
-  border: 1px solid var(--red);
-  color: var(--text);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 1px;
-  padding: 10px 20px;
-  border-radius: 8px;
+  bottom: calc(20px + var(--safe-bottom));
   z-index: 9000;
-  opacity: 0;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-  white-space: nowrap;
-  max-width: calc(100vw - 40px);
-  text-align: center;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  display: flex; align-items: center; gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 8px 6px 18px;
+  min-height: 48px;
+  background: var(--bg-4);
+  border: 1px solid var(--line-2);
+  border-left: 4px solid var(--red-hi);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  font-size: 14px; font-weight: 600;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translate(-50%, 24px);
+  transition: opacity 0.25s, transform 0.25s var(--ease), visibility 0.25s;
 }
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-.footer {
-  text-align: center;
-  padding: 32px 20px;
-  padding-bottom: calc(32px + var(--safe-bottom));
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--subtler);
-  text-transform: uppercase;
-}
+.toast.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); }
+.toast-action { min-height: 44px; padding: 0 14px; background: none; border: 0; border-radius: 8px; color: var(--gold); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; }
+.toast-action:hover { background: rgba(255, 255, 255, 0.08); }
+.toast-action[hidden] { display: none; }
+.toast-msg { padding-right: 8px; }
+.toast-action[hidden] + .toast-msg { padding-right: 14px; }
 
 /* ════════════════════════════════════════════════════════
-   RESPONSIVE — MOBILE
+   FOOTER
 ════════════════════════════════════════════════════════ */
-@media (max-width: 640px) {
-  .home-stats-row { grid-template-columns: repeat(2, 1fr); }
-  .home-stat-num { font-size: 36px; }
-  .big-ring-wrap { width: 140px; height: 140px; }
-  .big-ring-num { font-size: 40px; }
-  .home-ring-section { gap: 24px; }
-  .nav-logo { margin-right: 12px; font-size: 18px; }
-  .nav-tab { padding: 0 10px; font-size: 8px; }
-  .item-order { display: none; }
-  .type-badge { display: none; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .phase-bdown-row { grid-template-columns: 1fr; }
-  .home-title { font-size: 52px; }
-  .wl-controls { top: 46px; }
+.footer {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding: 32px 0 calc(40px + var(--safe-bottom));
+  text-align: center;
+  color: var(--text-3);
+  font-size: 13px;
+}
+.footer p + p { margin-top: 8px; }
+.footer a { color: var(--text-2); text-underline-offset: 3px; }
+.footer-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+.footer a:hover { color: #fff; }
+.footer small { display: block; font-size: 12px; max-width: 70ch; margin: 8px auto 0; }
+
+/* ════════════════════════════════════════════════════════
+   REDUCED MOTION
+════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-@media (max-width: 400px) {
+/* short landscape phones */
+/* narrow phones: drop the logo (Home tab does the same job) so all three tabs + the % fit */
+@media (max-width: 440px) {
   .nav-logo { display: none; }
-  .home-stats-row { gap: 8px; }
-  .home-stat-num { font-size: 30px; }
+  .nav-tab { padding: 0 12px; }
+  .nav-tab::after { left: 12px; right: 12px; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  #topnav { padding-top: 0; }
-  .nav-inner { height: 44px; }
-  .wl-controls { top: 44px; }
-  .home-hero { padding: 24px 0 20px; }
-  .big-ring-wrap { width: 110px; height: 110px; }
-  .big-ring-num { font-size: 30px; }
+  .hero-grid { padding-top: 20px; padding-bottom: 24px; }
+  .hero-title { font-size: 56px; }
 }
 
 </style>
 </head>
 <body>
 
-<canvas id="bg-canvas"></canvas>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- ════════ SPLASH ════════ -->
-<div id="splash">
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+<!-- ════════ SPLASH (short · tap or press any key to skip) ════════ -->
+<div id="splash" aria-hidden="true">
   <div class="marvel-box">MARVEL</div>
   <div class="splash-sub">The Complete Chronological Guide</div>
   <div class="splash-title">UNIVERSE WATCHLIST</div>
   <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
-  <div class="splash-loading">Assembling the universe…</div>
+  <div class="splash-skip">Tap or press any key to skip</div>
 </div>
 
 <!-- ════════ APP ════════ -->
-<div id="app">
+<div id="app" inert>
 
   <!-- NAV -->
-  <nav id="topnav">
-    <div class="nav-inner">
-      <div class="nav-logo" onclick="showPage('home')">M<span>U</span></div>
+  <header id="topnav">
+    <nav class="wrap nav-inner" aria-label="Primary">
+      <button class="nav-logo" type="button" data-page="home" aria-label="MU, Marvel Universe home">M<span>U</span></button>
       <div class="nav-tabs">
-        <button class="nav-tab active" data-page="home"      onclick="showPage('home')">⬡ Home</button>
-        <button class="nav-tab"        data-page="watchlist" onclick="showPage('watchlist')">◎ Watchlist</button>
-        <button class="nav-tab"        data-page="stats"     onclick="showPage('stats')">◈ Stats</button>
+        <button class="nav-tab" type="button" data-page="home">Home</button>
+        <button class="nav-tab" type="button" data-page="watchlist">Watchlist</button>
+        <button class="nav-tab" type="button" data-page="stats">Stats</button>
       </div>
       <div class="nav-pct-wrap">
         <div class="nav-pct" id="nav-pct">0%</div>
         <div class="nav-pct-label">complete</div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </header>
 
-  <!-- HOME PAGE -->
-  <div id="page-home" class="page active">
-    <div class="home-hero">
-      <div class="home-eyebrow">⚡ The Complete Chronological Viewing Guide</div>
-      <h1 class="home-title">MARVEL<span class="accent">UNIVERSE</span></h1>
-      <p class="home-desc">Every film, series, cartoon, and special — all eras, all phases, one definitive list.</p>
-      <div class="home-cta">
-        <button class="btn-primary"   onclick="showPage('watchlist')">Open Watchlist ↗</button>
-        <button class="btn-secondary" onclick="showPage('stats')">View Progress</button>
+  <main id="main" tabindex="-1">
+
+    <!-- ════════ HOME ════════ -->
+    <div id="page-home" class="page">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <img class="hero-bg-img" id="hero-bg-img" alt="" aria-hidden="true" hidden>
+        <div class="hero-shade" aria-hidden="true"></div>
+
+        <div class="wrap hero-grid">
+          <div class="hero-main">
+            <p class="eyebrow">The complete chronological viewing guide</p>
+            <h1 class="hero-title" id="hero-title">MARVEL<span>UNIVERSE</span></h1>
+            <p class="hero-desc">Every film, series, cartoon, and special — all eras, all phases, one definitive list.</p>
+
+            <div class="hero-progress">
+              <div class="ring" id="hero-ring" role="img" aria-label="Overall progress">
+                <svg viewBox="0 0 180 180" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%"   stop-color="#d81f26"/>
+                      <stop offset="100%" stop-color="#ff4a50"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track" cx="90" cy="90" r="76"/>
+                  <circle class="ring-fill" id="big-ring-fill" cx="90" cy="90" r="76"/>
+                </svg>
+                <div class="ring-label">
+                  <div class="ring-num" id="big-ring-num">0%</div>
+                  <div class="ring-sub">Complete</div>
+                </div>
+              </div>
+              <div class="hero-figures">
+                <strong id="hf-watched">0</strong><span>of <span id="hf-total">0</span> titles watched</span>
+                <div class="hf-left"><strong id="hf-left">0</strong> <span>left to go</span></div>
+              </div>
+            </div>
+
+            <div class="hero-cta">
+              <button class="btn btn-primary" type="button" data-page="watchlist">Open watchlist</button>
+              <button class="btn btn-ghost" type="button" data-page="stats">View progress</button>
+            </div>
+          </div>
+
+          <aside class="upnext" aria-labelledby="upnext-h">
+            <h2 class="upnext-label" id="upnext-h">UP NEXT</h2>
+            <div class="upnext-card" id="upnext-card"></div>
+          </aside>
+        </div>
+      </section>
+
+      <div class="wrap home-body">
+        <div class="home-stats-row">
+          <div class="stat-tile" style="--accent:#ff4a50"><div class="stat-num" id="h-total">0</div><div class="stat-label">Total titles</div></div>
+          <div class="stat-tile" style="--accent:#f5c542"><div class="stat-num" id="h-watched">0</div><div class="stat-label">Watched</div></div>
+          <div class="stat-tile" style="--accent:#5aa9ff"><div class="stat-num" id="h-films">0</div><div class="stat-label">Films</div></div>
+          <div class="stat-tile" style="--accent:#c4bfb2"><div class="stat-num" id="h-left">0</div><div class="stat-label">Remaining</div></div>
+        </div>
+
+        <div class="section-hd"><h2>COMING UP</h2></div>
+        <div class="queue" id="next-cards"></div>
+
+        <div class="section-hd"><h2>PROGRESS BY SECTION</h2></div>
+        <div class="phase-bars" id="phase-bars"></div>
       </div>
     </div>
 
-    <div class="home-stats-row">
-      <div class="home-stat-card" style="--accent:#E74C3C">
-        <div class="home-stat-num"   id="h-total">0</div>
-        <div class="home-stat-label">Total Titles</div>
-      </div>
-      <div class="home-stat-card" style="--accent:#27AE60">
-        <div class="home-stat-num"   id="h-watched">0</div>
-        <div class="home-stat-label">Watched</div>
-      </div>
-      <div class="home-stat-card" style="--accent:#3498DB">
-        <div class="home-stat-num"   id="h-films">0</div>
-        <div class="home-stat-label">Films</div>
-      </div>
-      <div class="home-stat-card" style="--accent:#F39C12">
-        <div class="home-stat-num"   id="h-left">0</div>
-        <div class="home-stat-label">Remaining</div>
-      </div>
-    </div>
+    <!-- ════════ WATCHLIST ════════ -->
+    <div id="page-watchlist" class="page">
+      <h1 class="sr-only">Watchlist</h1>
 
-    <div class="home-ring-section">
-      <div class="big-ring-wrap">
-        <svg width="180" height="180" viewBox="0 0 180 180">
-          <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
-          <circle id="big-ring-fill" cx="90" cy="90" r="76" fill="none" stroke="url(#rg)" stroke-width="8"
-            stroke-dasharray="477.52" stroke-dashoffset="477.52" stroke-linecap="round"
-            style="transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1)"/>
-          <defs>
-            <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%"   stop-color="#C0392B"/>
-              <stop offset="100%" stop-color="#E74C3C"/>
-            </linearGradient>
-          </defs>
-        </svg>
-        <div class="big-ring-pct">
-          <div class="big-ring-num" id="big-ring-num">0%</div>
-          <div class="big-ring-sub">Complete</div>
+      <div class="filterbar" id="filterbar">
+        <div class="wrap">
+          <div class="fb-row">
+            <label class="fb-search">
+              <span class="sr-only">Search titles, years and notes</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="search" type="search" inputmode="search" enterkeyhint="search"
+                placeholder="Search titles, years, notes…"
+                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+            </label>
+            <button class="fb-toggle" id="fb-toggle" type="button" aria-expanded="false" aria-controls="fb-filters">
+              Filters <span class="fb-count" id="fb-count"></span>
+            </button>
+            <div class="seg" role="group" aria-label="Layout">
+              <button type="button" data-view="grid" aria-pressed="true" aria-label="Poster grid">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              </button>
+              <button type="button" data-view="list" aria-pressed="false" aria-label="Compact list">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+              </button>
+            </div>
+
+            <div class="fb-filters" id="fb-filters">
+              <select id="f-universe" aria-label="Universe"></select>
+              <select id="f-type" aria-label="Type">
+                <option value="all">All types</option>
+                <option value="film">Films</option>
+                <option value="series">Series</option>
+                <option value="cartoon">Cartoons</option>
+                <option value="short">Shorts</option>
+              </select>
+              <select id="f-status" aria-label="Watched status">
+                <option value="all">Watched &amp; unwatched</option>
+                <option value="unwatched">Unwatched only</option>
+                <option value="watched">Watched only</option>
+              </select>
+              <button class="btn btn-danger btn-sm" id="reset-btn" type="button">↺ Reset</button>
+            </div>
+          </div>
+
+          <div class="fb-status">
+            <span id="result-count" role="status" aria-live="polite"></span>
+            <button type="button" id="clear-filters" hidden>Clear filters</button>
+          </div>
         </div>
       </div>
-      <div class="home-phase-bars" id="phase-bars"></div>
+
+      <div class="wrap" id="wl-main"></div>
     </div>
 
-    <div class="section-hd">
-      <div class="section-hd-title">UP NEXT</div>
-      <div class="section-hd-line"></div>
-    </div>
-    <div class="next-cards" id="next-cards"></div>
-  </div>
+    <!-- ════════ STATS ════════ -->
+    <div id="page-stats" class="page">
+      <div class="wrap">
+        <div class="stats-hero">
+          <h1>YOUR PROGRESS</h1>
+          <p>A complete breakdown of your Marvel journey</p>
+        </div>
 
-  <!-- WATCHLIST PAGE -->
-  <div id="page-watchlist" class="page">
-    <div class="wl-controls">
-      <div class="wl-search-wrap">
-        <span class="wl-search-icon">⌕</span>
-        <input id="search" type="search" inputmode="search"
-          placeholder="Search titles, years, notes…"
-          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <div class="stats-grid">
+          <div class="stat-card" style="--accent:#ff4a50"><div class="stat-card-num" id="s-watched">0</div><div class="stat-card-label">Total watched</div></div>
+          <div class="stat-card" style="--accent:#5aa9ff"><div class="stat-card-num" id="s-films-w">0</div><div class="stat-card-label">Films watched</div></div>
+          <div class="stat-card" style="--accent:#6fe3a8"><div class="stat-card-num" id="s-series-w">0</div><div class="stat-card-label">Series watched</div></div>
+          <div class="stat-card" style="--accent:#c79bff"><div class="stat-card-num" id="s-cartoon-w">0</div><div class="stat-card-label">Cartoons watched</div></div>
+          <div class="stat-card" style="--accent:#f5c542"><div class="stat-card-num" id="s-pct">0%</div><div class="stat-card-label">Completion</div></div>
+          <div class="stat-card" style="--accent:#c4bfb2"><div class="stat-card-num" id="s-left">0</div><div class="stat-card-label">Remaining</div></div>
+        </div>
+
+        <div class="panel-row">
+          <section class="panel" aria-labelledby="hours-h">
+            <h2 id="hours-h">HOURS</h2>
+            <p class="panel-sub">Estimated from TMDB runtimes</p>
+            <div class="hours-grid" id="hours-grid"></div>
+            <p class="hours-note" id="hours-note"></p>
+          </section>
+          <section class="panel" aria-labelledby="doom-h">
+            <h2 id="doom-h">AVENGERS: DOOMSDAY</h2>
+            <p class="panel-sub">The next big one</p>
+            <div id="doom-body"></div>
+          </section>
+        </div>
+
+        <div class="panel-row">
+          <section class="panel" aria-labelledby="rank-h">
+            <h2 id="rank-h">FAN RANK</h2>
+            <div id="rank-body"></div>
+          </section>
+          <section class="panel" aria-labelledby="type-h">
+            <h2 id="type-h">BY TYPE</h2>
+            <p class="panel-sub">Watched / total</p>
+            <div class="type-rows" id="type-pills"></div>
+          </section>
+        </div>
+
+        <div class="section-hd"><h2>BY PHASE</h2></div>
+        <div class="phase-bdown" id="phase-bdown"></div>
+
+        <section class="share-panel" aria-labelledby="share-h">
+          <h2 id="share-h">SHARE YOUR PROGRESS</h2>
+          <p>Make an image of your stats to post anywhere. It has no poster art — just your numbers.</p>
+          <button class="btn btn-primary" type="button" data-action="share">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 3v13M7 8l5-5 5 5"/></svg>
+            Create progress image
+          </button>
+        </section>
       </div>
-      <div class="filter-row">
-        <button class="filter-btn active" data-f="all">All</button>
-        <button class="filter-btn" data-f="film">🎬 Films</button>
-        <button class="filter-btn" data-f="series">📺 Series</button>
-        <button class="filter-btn" data-f="cartoon">🎞 Cartoons</button>
-        <button class="filter-btn" data-f="short">📹 Shorts</button>
-        <button class="filter-btn" data-f="unwatched">Unwatched</button>
-        <button class="filter-btn" data-f="watched">✓ Watched</button>
-        <button class="reset-btn"  id="reset-btn">↺ Reset</button>
-      </div>
     </div>
-    <div id="wl-main"></div>
-  </div>
 
-  <!-- STATS PAGE -->
-  <div id="page-stats" class="page">
-    <div class="stats-hero">
-      <div class="stats-hero-title">YOUR PROGRESS</div>
-      <div class="stats-hero-sub">A complete breakdown of your Marvel journey</div>
-    </div>
-    <div class="stats-grid">
-      <div class="stat-card" style="--accent:var(--red-bright)"><div class="stat-card-num" id="s-watched">0</div><div class="stat-card-label">Total Watched</div></div>
-      <div class="stat-card" style="--accent:#27AE60"><div class="stat-card-num" id="s-films-w">0</div><div class="stat-card-label">Films Watched</div></div>
-      <div class="stat-card" style="--accent:#3498DB"><div class="stat-card-num" id="s-series-w">0</div><div class="stat-card-label">Series Watched</div></div>
-      <div class="stat-card" style="--accent:#9B59B6"><div class="stat-card-num" id="s-cartoon-w">0</div><div class="stat-card-label">Cartoons Watched</div></div>
-      <div class="stat-card" style="--accent:#F39C12"><div class="stat-card-num" id="s-pct">0%</div><div class="stat-card-label">Completion</div></div>
-      <div class="stat-card" style="--accent:#E74C3C"><div class="stat-card-num" id="s-left">0</div><div class="stat-card-label">Remaining</div></div>
-    </div>
-    <div class="section-hd" style="margin-bottom:14px">
-      <div class="section-hd-title">BY PHASE</div>
-      <div class="section-hd-line"></div>
-    </div>
-    <div class="phase-bdown-row" id="phase-bdown"></div>
-    <div class="section-hd" style="margin-bottom:14px">
-      <div class="section-hd-title">BY TYPE</div>
-      <div class="section-hd-line"></div>
-    </div>
-    <div class="type-pills" id="type-pills"></div>
-  </div>
+  </main>
 
-  <div class="footer">
-    ⚡ Excelsior · Progress saved in your browser · <span id="footer-total"></span> titles across all eras
-  </div>
+  <footer class="footer">
+    <div class="wrap">
+      <p>⚡ Excelsior · Progress saved in your browser · <span id="footer-total"></span> titles across all eras</p>
+      <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Posters and synopses courtesy of TMDB.</p>
+      <p><a class="footer-link" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">themoviedb.org<span class="sr-only"> (opens in a new tab)</span></a></p>
+      <small>Marvel and all related properties belong to Marvel Studios and The Walt Disney Company. This is an unofficial fan project for personal use.</small>
+    </div>
+  </footer>
 </div>
 
-<div class="toast" id="toast"></div>
+<!-- ════════ DETAIL PANEL ════════ -->
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="sheet" id="detail-sheet">
+    <button class="sheet-close" type="button" data-close aria-label="Close details">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="sheet-grid" id="detail-body"></div>
+  </div>
+</dialog>
+
+<!-- ════════ SHARE IMAGE ════════ -->
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <div class="sheet">
+    <button class="sheet-close" type="button" data-close aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 id="share-title">YOUR PROGRESS IMAGE</h2>
+    <canvas id="share-canvas" width="1080" height="1350" role="img" aria-label="Preview of your progress image"></canvas>
+    <div class="share-actions">
+      <button class="btn btn-primary" type="button" data-action="share-download">Download PNG</button>
+      <button class="btn btn-ghost" type="button" data-action="share-native" id="share-native" hidden>Share…</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="toast-msg" id="toast-msg"></span>
+  <button class="toast-action" id="toast-action" type="button" hidden>Undo</button>
+</div>
 
 <script>
+
+/* ════════════════════════════════════════════════════════
+   TMDB POSTER / OVERVIEW / RUNTIME DATA  (GENERATED)
+   Written by tools/fetch-tmdb.mjs — do not edit by hand.
+   Keyed by item id. Empty until the script has been run.
+   poster / backdrop are TMDB file paths, e.g. "/abc123.jpg".
+════════════════════════════════════════════════════════ */
+const TMDB_DATA = /* BEGIN TMDB DATA */{}/* END TMDB DATA */;
+
 /* ════════════════════════════════════════════════════════
    CONSTANTS
 ════════════════════════════════════════════════════════ */
-const STORAGE_KEY = 'marvel-watchlist-v3';
+const STORAGE_KEY = 'marvel-watchlist-v3';   // { [itemId]: boolean } — unchanged, existing progress keeps working
+const PREFS_KEY   = 'marvel-ui-prefs-v1';    // layout + collapsed sections only (never progress)
+
+const TMDB_IMG = 'https://image.tmdb.org/t/p';
+
+// Avengers: Doomsday scheduled release (confirm on the studio's site before relying on it)
+const DOOMSDAY = { title: 'Avengers: Doomsday', date: '2026-12-18' };
 
 // Streaming platform search URLs (India-optimised)
 const STREAM_URL = {
@@ -1313,11 +1478,21 @@ const STREAM_LABEL = {
   sony:    'Sony LIV',
   apple:   'Apple TV+',
 };
+const STREAM_SHORT = {
+  disney:  'Disney+',
+  netflix: 'Netflix',
+  prime:   'Prime',
+  jio:     'Jio',
+  sony:    'Sony LIV',
+  apple:   'Apple TV+',
+};
 
 /* ════════════════════════════════════════════════════════
-   ALL DATA — 189 ITEMS — COMPLETE CHRONOLOGICAL ORDER
+   ALL DATA — 190 ITEMS — COMPLETE CHRONOLOGICAL ORDER
    Covers every phase from the original file + user's
    updated chronological list + Phase 6 upcoming titles.
+   (Item data below is unchanged. Do not reorder or rename:
+   saved progress is keyed by item id.)
 ════════════════════════════════════════════════════════ */
 const phases = [
 
@@ -1681,400 +1856,1013 @@ const phases = [
 ]; // end phases
 
 /* ════════════════════════════════════════════════════════
+   DERIVED DATA (built once from the list above)
+════════════════════════════════════════════════════════ */
+// Universe groups for the filter. Derived from the phase id — items are untouched.
+const UNIVERSES = [
+  { id: 'mcu',      label: 'MCU',                           phases: ['mcu-phase1', 'mcu-phase2', 'mcu-phase3a', 'mcu-phase4', 'mcu-phase5', 'mcu-phase6'] },
+  { id: 'sony',     label: 'Sony / Spider-Verse',           phases: ['legacy-spiderman', 'sony-spiderverse'] },
+  { id: 'fox',      label: 'Fox: X-Men & Fantastic Four',   phases: ['legacy-xmen', 'legacy-ff'] },
+  { id: 'animated', label: 'Animated series',               phases: ['legacy-animated', '90s-animated', '2000s-animated', 'disney-animated-2012'] },
+  { id: 'legacy',   label: 'Pre-MCU films',                 phases: ['legacy-other'] },
+];
+const UNIVERSE_OF = {};
+UNIVERSES.forEach(u => u.phases.forEach(pid => { UNIVERSE_OF[pid] = u.id; }));
+phases.forEach(p => { if (!UNIVERSE_OF[p.id]) UNIVERSE_OF[p.id] = 'other'; });
+
+const ITEMS      = phases.flatMap(p => p.items);
+const ITEM_BY_ID = new Map(ITEMS.map(i => [i.id, i]));
+const ORDER      = new Map(ITEMS.map((i, n) => [i.id, n + 1]));   // stable 1..N position in the full list
+const PHASE_OF   = new Map();
+phases.forEach(p => p.items.forEach(i => PHASE_OF.set(i.id, p)));
+
+// attach TMDB data to each item at load (original item objects are not edited on disk)
+ITEMS.forEach(i => { if (TMDB_DATA[i.id]) i.tmdb = TMDB_DATA[i.id]; });
+
+const TYPES = [
+  { t: 'film',    label: 'Films',    one: 'Film'    },
+  { t: 'series',  label: 'Series',   one: 'Series'  },
+  { t: 'cartoon', label: 'Cartoons', one: 'Cartoon' },
+  { t: 'short',   label: 'Shorts',   one: 'Short'   },
+];
+
+/* ════════════════════════════════════════════════════════
+   ICONS
+════════════════════════════════════════════════════════ */
+const svg = (inner, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${inner}</svg>`;
+const ICON = {
+  check:   svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'stroke-width="3"'),
+  chevron: svg('<path d="M6 9l6 6 6-6"/>'),
+  film:    svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>'),
+  series:  svg('<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4"/>'),
+  cartoon: svg('<path d="M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.9L12 15.8 6.8 19l1.4-5.9-4.6-4 6-.5z"/>'),
+  short:   svg('<path d="M4 9h16v11H4zM4 9l2.5-5h3L7 9M10 9l2.5-5h3L13 9M16 9l2.5-5H20"/>'),
+};
+const typeIcon  = t => ICON[t] || '';
+const typeLabel = t => ({ film: 'Film', series: 'Series', cartoon: 'Cartoon', short: 'Short' }[t] || t);
+
+/* ════════════════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════════════════ */
 let checked = {};
 try {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) checked = JSON.parse(raw);
-} catch(e) {}
+  const parsed = raw ? JSON.parse(raw) : null;
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) checked = parsed;
+} catch (e) {}
 
-let activeFilter = 'all';
-let searchVal    = '';
+let prefs = { view: 'grid', collapsed: {} };
+try {
+  const raw = localStorage.getItem(PREFS_KEY);
+  const parsed = raw ? JSON.parse(raw) : null;
+  if (parsed && typeof parsed === 'object') {
+    if (parsed.view === 'list') prefs.view = 'list';
+    if (parsed.collapsed && typeof parsed.collapsed === 'object') prefs.collapsed = parsed.collapsed;
+  }
+} catch (e) {}
+
+const ui = { q: '', universe: 'all', type: 'all', status: 'all' };
+let activePage = 'home';
+const searchCollapse = new Set();     // sections the user closed while a search is active (cleared on new search)
 
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch (e) {}
 }
-
-function typeLabel(t) {
-  return { film:'Film', series:'Series', cartoon:'Cartoon', short:'Short' }[t] || t;
-}
-function typeEmoji(t) {
-  return { film:'🎬', series:'📺', cartoon:'🎞️', short:'📹' }[t] || '▪';
-}
-
-function allItems()          { return phases.flatMap(p => p.items); }
-function countTotal()        { return allItems().length; }
-function countWatched()      { return Object.values(checked).filter(Boolean).length; }
-function countFilms()        { return allItems().filter(i => i.type === 'film').length; }
-function countTypeWatched(t) { return allItems().filter(i => i.type === t && checked[i.id]).length; }
-
-function passesFilter(item) {
-  const f = activeFilter;
-  if (f === 'film'     && item.type !== 'film')    return false;
-  if (f === 'series'   && item.type !== 'series')  return false;
-  if (f === 'cartoon'  && item.type !== 'cartoon') return false;
-  if (f === 'short'    && item.type !== 'short')   return false;
-  if (f === 'watched'  && !checked[item.id])       return false;
-  if (f === 'unwatched' && checked[item.id])       return false;
-  if (searchVal) {
-    const q = searchVal.toLowerCase();
-    const match =
-      item.title.toLowerCase().includes(q) ||
-      item.year.toLowerCase().includes(q)  ||
-      (item.note || '').toLowerCase().includes(q);
-    if (!match) return false;
-  }
-  return true;
+function savePrefs() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
 }
 
 /* ════════════════════════════════════════════════════════
-   RENDER — WATCHLIST
+   HELPERS
 ════════════════════════════════════════════════════════ */
-function renderWatchlist() {
-  const main = document.getElementById('wl-main');
-  main.innerHTML = '';
-  let anyVisible = false;
-  let orderNum   = 0;
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  phases.forEach(phase => {
-    const visItems = phase.items.filter(passesFilter);
-    if (!visItems.length) return;
-    anyVisible = true;
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const pad3 = n => String(n).padStart(3, '0');
 
-    const pw  = phase.items.filter(i => checked[i.id]).length;
-    const pt  = phase.items.length;
-    const pct = pt ? Math.round(pw / pt * 100) : 0;
+function fmtRuntime(min) {
+  if (!min) return '';
+  const h = Math.floor(min / 60), m = Math.round(min % 60);
+  return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+}
+const fmtHours = min => Math.round(min / 60).toLocaleString('en-US');
 
-    const div = document.createElement('div');
-    div.className = 'phase open';
-    div.dataset.id = phase.id;
-    div.style.setProperty('--phase-accent', phase.accent);
+/* ════════════════════════════════════════════════════════
+   SELECTORS / COUNTS
+════════════════════════════════════════════════════════ */
+const isWatched      = id => !!checked[id];
+const countTotal     = () => ITEMS.length;
+const countWatched   = () => ITEMS.filter(i => checked[i.id]).length;   // only ids that exist in the list
+const countFilms     = () => ITEMS.filter(i => i.type === 'film').length;
+const countType      = t => ITEMS.filter(i => i.type === t).length;
+const countTypeWatched = t => ITEMS.filter(i => i.type === t && checked[i.id]).length;
+const pctOf = (w, t) => (t ? Math.round((w / t) * 100) : 0);
+function phaseCounts(p) {
+  const w = p.items.filter(i => checked[i.id]).length;
+  return { w, t: p.items.length, pct: pctOf(w, p.items.length) };
+}
+const nextUnwatched = () => ITEMS.filter(i => !checked[i.id]);
 
-    const itemsHTML = visItems.map(item => {
-      orderNum++;
-      const streamHTML = (item.stream || []).map(s => {
-        const url = STREAM_URL[s] + encodeURIComponent(item.title);
-        return `<a href="${url}" target="_blank" rel="noopener"
-          class="sbadge ${s}" onclick="event.stopPropagation()">
-          <span class="sd"></span>${STREAM_LABEL[s]}
-        </a>`;
-      }).join('');
-
-      return `
-        <div class="item${checked[item.id] ? ' watched' : ''}"
-             id="item-${item.id}"
-             onclick="toggleItem('${item.id}')">
-          <div class="item-order">${orderNum}</div>
-          <div class="cb"><span class="cb-check">✓</span></div>
-          <div class="item-body">
-            <div class="item-top">
-              <span class="type-icon">${typeEmoji(item.type)}</span>
-              <span class="item-title">${item.title}</span>
-              <span class="item-year">${item.year}</span>
-            </div>
-            ${item.note ? `<div class="item-note">${item.note}</div>` : ''}
-            ${streamHTML ? `<div class="streaming-row">${streamHTML}</div>` : ''}
-          </div>
-          <div class="item-right">
-            <div class="type-badge">${typeLabel(item.type)}</div>
-          </div>
-        </div>`;
-    }).join('');
-
-    div.innerHTML = `
-      <div class="phase-header" onclick="togglePhase('${phase.id}')">
-        <div class="phase-meta">
-          <div class="phase-era">${phase.era}</div>
-          <div class="phase-name">${phase.fullLabel}</div>
-        </div>
-        <div class="phase-right">
-          <div>
-            <div class="phase-count">${pw}/${pt}</div>
-            <div class="mini-bar-wrap">
-              <div class="mini-bar-fill" style="width:${pct}%"></div>
-            </div>
-          </div>
-          <div class="chevron">▼</div>
-        </div>
-      </div>
-      <div class="phase-items">${itemsHTML}</div>`;
-
-    main.appendChild(div);
+function runtimeStats() {
+  let watchedMin = 0, leftMin = 0, known = 0;
+  ITEMS.forEach(i => {
+    const r = i.tmdb && i.tmdb.runtime;
+    if (!r) return;
+    known++;
+    if (checked[i.id]) watchedMin += r; else leftMin += r;
   });
+  return { watchedMin, leftMin, known, unknown: ITEMS.length - known };
+}
 
-  if (!anyVisible) {
-    main.innerHTML = '<div class="empty">No titles match your search.</div>';
+// Fan ranks — `need(total)` = how many watched titles unlock the rank
+const RANKS = [
+  { name: 'Civilian',           need: t => 0 },
+  { name: 'Recruit',            need: t => 1 },
+  { name: 'S.H.I.E.L.D. Agent', need: t => Math.ceil(t * 0.10) },
+  { name: 'Avenger',            need: t => Math.ceil(t * 0.25) },
+  { name: 'Multiverse Walker',  need: t => Math.ceil(t * 0.50) },
+  { name: 'Watcher',            need: t => Math.ceil(t * 0.75) },
+  { name: 'One Above All',      need: t => t },
+];
+const rankNeeds = (r, total) => r.need(total);
+function rankInfo() {
+  const total = countTotal(), w = countWatched();
+  let idx = 0;
+  RANKS.forEach((r, i) => { if (w >= rankNeeds(r, total)) idx = i; });
+  const next = RANKS[idx + 1] || null;
+  return { idx, rank: RANKS[idx], next, toNext: next ? rankNeeds(next, total) - w : 0, total, w };
+}
+
+/* ════════════════════════════════════════════════════════
+   FILTERING
+════════════════════════════════════════════════════════ */
+function passesFilter(item, phase) {
+  if (ui.universe !== 'all' && UNIVERSE_OF[phase.id] !== ui.universe) return false;
+  if (ui.type !== 'all' && item.type !== ui.type) return false;
+  if (ui.status === 'watched'   && !checked[item.id]) return false;
+  if (ui.status === 'unwatched' &&  checked[item.id]) return false;
+  if (ui.q) {
+    const q = ui.q.toLowerCase();
+    const hit = item.title.toLowerCase().includes(q) ||
+                item.year.toLowerCase().includes(q)  ||
+                (item.note || '').toLowerCase().includes(q);
+    if (!hit) return false;
   }
+  return true;
+}
+const activeFilterCount = () => (ui.universe !== 'all') + (ui.type !== 'all') + (ui.status !== 'all');
+const anyFilterActive   = () => activeFilterCount() > 0 || !!ui.q;
+
+/* ════════════════════════════════════════════════════════
+   RENDER — POSTER (fixed 2:3 box, styled fallback underneath)
+════════════════════════════════════════════════════════ */
+function posterHTML(item, size = 'w342', eager = false) {
+  const phase = PHASE_OF.get(item.id);
+  const path  = item.tmdb && item.tmdb.poster;
+  const img   = path
+    ? `<img class="poster-img" src="${TMDB_IMG}/${size}${path}" alt="" width="${size === 'w780' ? 780 : 342}" height="${size === 'w780' ? 1170 : 513}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" data-poster>`
+    : '';
+  return `<span class="poster" style="--phase-accent:${phase.accent}">
+      <span class="poster-fallback" aria-hidden="true">
+        <span class="pf-type">${typeLabel(item.type)}</span>
+        <span class="pf-title">${esc(item.title)}</span>
+        <span class="pf-year">${esc(item.year)}</span>
+      </span>${img}
+    </span>`;
+}
+
+function streamChips(item, limit) {
+  const list = item.stream || [];
+  const shown = limit ? list.slice(0, limit) : list;
+  const chips = shown.map(s => `<a class="sbadge ${s}" href="${STREAM_URL[s]}${encodeURIComponent(item.title)}" target="_blank" rel="noopener noreferrer"
+      aria-label="${STREAM_LABEL[s]}: search for ${esc(item.title)} (opens in a new tab)">${STREAM_SHORT[s]}</a>`).join('');
+  const more = limit && list.length > limit ? `<span class="sb-more" aria-label="${list.length - limit} more platforms">+${list.length - limit}</span>` : '';
+  return chips + more;
+}
+
+function watchBtn(item, extraClass = '') {
+  const w = isWatched(item.id);
+  return `<button type="button" class="watch-btn ${extraClass}" data-toggle="${item.id}" aria-pressed="${w}" aria-label="Watched: ${esc(item.title)}">
+      <span class="wb-box">${ICON.check}</span><span class="wb-text">Watched</span>
+    </button>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   RENDER — CARD
+════════════════════════════════════════════════════════ */
+function cardHTML(item) {
+  const w = isWatched(item.id);
+  const phase = PHASE_OF.get(item.id);
+  const n = ORDER.get(item.id);
+  return `
+    <li class="card${w ? ' is-watched' : ''}" data-item="${item.id}" style="--phase-accent:${phase.accent}">
+      <button type="button" class="card-art" data-open="${item.id}">
+        <span class="sr-only">${esc(item.title)}, ${esc(item.year)}, ${typeLabel(item.type)}, number ${n}. Open details</span>
+        ${posterHTML(item)}
+        <span class="chip chip-order" aria-hidden="true">${pad3(n)}</span>
+        <span class="chip chip-type" aria-hidden="true">${typeIcon(item.type)}${typeLabel(item.type)}</span>
+        <span class="card-check" aria-hidden="true">${ICON.check}</span>
+      </button>
+      <div class="card-info">
+        <div class="card-text">
+          <h3 class="card-title">${esc(item.title)}</h3>
+          <p class="card-meta">
+            <span class="meta-order">#${pad3(n)}</span><span class="meta-type">${typeLabel(item.type)} ·</span>
+            <span class="card-year">${esc(item.year)}</span>${streamChips(item, 2)}
+          </p>
+        </div>
+        ${watchBtn(item)}
+      </div>
+    </li>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   RENDER — WATCHLIST (phases → cards)
+════════════════════════════════════════════════════════ */
+function phaseOpen(phase) {
+  if (ui.q) return !searchCollapse.has(phase.id);
+  return !prefs.collapsed[phase.id];
+}
+
+function renderWatchlist() {
+  const main = $('#wl-main');
+  let shown = 0;
+  const html = phases.map(phase => {
+    const vis = phase.items.filter(i => passesFilter(i, phase));
+    if (!vis.length) return '';
+    shown += vis.length;
+    const { w, t, pct } = phaseCounts(phase);
+    const open = phaseOpen(phase);
+    const done = w === t;
+    const uni = UNIVERSES.find(u => u.id === UNIVERSE_OF[phase.id]);
+    return `
+      <section class="phase${done ? ' is-complete' : ''}" id="phase-${phase.id}" data-phase="${phase.id}" style="--phase-accent:${phase.accent}">
+        <div class="phase-head">
+          <h2 class="phase-h">
+            <button type="button" class="phase-toggle" data-phase-toggle="${phase.id}" aria-expanded="${open}" aria-controls="body-${phase.id}">
+              <span class="pt-text">
+                <span class="pt-era">${esc(phase.era)}${uni ? ' · ' + esc(uni.label) : ''}</span>
+                <span class="pt-name">${esc(phase.fullLabel)}</span>
+              </span>
+              <span class="pt-prog">
+                <span class="pt-count">${w} / ${t}</span>
+                <span class="pt-bar"><i style="width:${pct}%"></i></span>
+              </span>
+              <span class="pt-chev">${ICON.chevron}</span>
+            </button>
+          </h2>
+          <button type="button" class="btn btn-ghost btn-sm phase-mark" data-mark-phase="${phase.id}">${done ? 'Unmark phase' : 'Mark phase watched'}</button>
+        </div>
+        <div class="phase-body" id="body-${phase.id}"${open ? '' : ' hidden'}>
+          <ul class="grid${prefs.view === 'list' ? ' is-list' : ''}">${vis.map(cardHTML).join('')}</ul>
+        </div>
+      </section>`;
+  }).join('');
+
+  main.innerHTML = html || `
+    <div class="empty">
+      <h2>NO TITLES FOUND</h2>
+      <p>No titles match your search and filters.</p>
+      <button type="button" class="btn btn-ghost" data-action="clear-filters">Clear filters</button>
+    </div>`;
+
+  // result line + filter badges
+  const total = countTotal();
+  $('#result-count').textContent = anyFilterActive() ? `Showing ${shown} of ${total} titles` : `${total} titles`;
+  $('#clear-filters').hidden = !anyFilterActive();
+  const fc = activeFilterCount();
+  $('#fb-count').textContent = fc ? String(fc) : '';
+  ['universe', 'type', 'status'].forEach(k => $('#f-' + k).classList.toggle('is-active', ui[k] !== 'all'));
+  measureSticky();
+}
+
+/* ════════════════════════════════════════════════════════
+   LIVE UPDATES (no full re-render, so scroll + focus stay put)
+════════════════════════════════════════════════════════ */
+function syncCards() {
+  $$('[data-item]').forEach(el => {
+    const w = isWatched(el.dataset.item);
+    el.classList.toggle('is-watched', w);
+    const b = $('[data-toggle]', el);
+    if (b) b.setAttribute('aria-pressed', String(w));
+  });
+}
+function syncPhaseHeaders() {
+  $$('.phase').forEach(el => {
+    const phase = phases.find(p => p.id === el.dataset.phase);
+    if (!phase) return;
+    const { w, t, pct } = phaseCounts(phase);
+    $('.pt-count', el).textContent = `${w} / ${t}`;
+    $('.pt-bar i', el).style.width = pct + '%';
+    el.classList.toggle('is-complete', w === t);
+    $('.phase-mark', el).textContent = w === t ? 'Unmark phase' : 'Mark phase watched';
+  });
+}
+function syncDetailToggle() {
+  const dlg = $('#detail');
+  if (!dlg.open || !currentDetail) return;
+  const b = $('[data-toggle]', dlg);
+  if (b) b.setAttribute('aria-pressed', String(isWatched(currentDetail)));
+}
+function updateNav() {
+  const pct = pctOf(countWatched(), countTotal());
+  const el = $('#nav-pct');
+  el.textContent = pct + '%';
+  el.classList.toggle('is-complete', pct === 100);
+}
+function refreshAll() {
+  syncCards();
+  syncPhaseHeaders();
+  syncDetailToggle();
+  updateNav();
+  if (activePage === 'home')  renderHome();
+  if (activePage === 'stats') renderStats();
 }
 
 /* ════════════════════════════════════════════════════════
    RENDER — HOME
 ════════════════════════════════════════════════════════ */
+function setRing(ring, fill, num, pct) {
+  fill.style.strokeDashoffset = 477.52 - (477.52 * pct / 100);
+  num.textContent = pct + '%';
+  ring.classList.toggle('is-complete', pct === 100);
+  ring.setAttribute('aria-label', `Overall progress: ${pct} percent complete`);
+}
+
 function renderHome() {
-  const total   = countTotal();
-  const watched = countWatched();
-  const pct     = total ? Math.round((watched / total) * 100) : 0;
+  const total = countTotal(), watched = countWatched();
+  const pct = pctOf(watched, total);
 
-  document.getElementById('h-total').textContent   = total;
-  document.getElementById('h-watched').textContent = watched;
-  document.getElementById('h-films').textContent   = countFilms();
-  document.getElementById('h-left').textContent    = total - watched;
+  $('#h-total').textContent   = total;
+  $('#h-watched').textContent = watched;
+  $('#h-films').textContent   = countFilms();
+  $('#h-left').textContent    = total - watched;
+  $('#hf-watched').textContent = watched;
+  $('#hf-total').textContent   = total;
+  $('#hf-left').textContent    = total - watched;
+  setRing($('#hero-ring'), $('#big-ring-fill'), $('#big-ring-num'), pct);
 
-  // Big ring
-  document.getElementById('big-ring-num').textContent = pct + '%';
-  const circ   = 477.52;
-  const offset = circ - (circ * pct / 100);
-  document.getElementById('big-ring-fill').style.strokeDashoffset = offset;
-
-  // Phase bars
-  document.getElementById('phase-bars').innerHTML = phases.map(p => {
-    const pw = p.items.filter(i => checked[i.id]).length;
-    const pt = p.items.length;
-    const pp = pt ? Math.round(pw / pt * 100) : 0;
+  // section bars
+  $('#phase-bars').innerHTML = phases.map(p => {
+    const { w, t, pct: pp } = phaseCounts(p);
     return `
-      <div class="phase-bar-row" onclick="showPage('watchlist')">
-        <div class="pbr-name" style="color:${p.accent}">${p.label}</div>
-        <div class="pbr-track">
-          <div class="pbr-fill" style="width:${pp}%; background:${p.accent}"></div>
-        </div>
-        <div class="pbr-count">${pw}/${pt}</div>
-      </div>`;
+      <button type="button" class="pbr${w === t ? ' is-complete' : ''}" data-goto-phase="${p.id}" style="--phase-accent:${p.accent}">
+        <span class="pbr-name">${esc(p.label)}</span>
+        <span class="pbr-track" aria-hidden="true"><span class="pbr-fill" style="display:block;width:${pp}%"></span></span>
+        <span class="pbr-count">${w}/${t}<span class="sr-only"> watched</span></span>
+      </button>`;
   }).join('');
 
-  // Up next cards
-  const unwatched = allItems().filter(i => !checked[i.id]).slice(0, 6);
-  const nc = document.getElementById('next-cards');
-  if (!unwatched.length) {
-    nc.innerHTML = '<div style="color:var(--muted);font-style:italic;padding:20px 0">🎉 You\'ve watched everything! Excelsior!</div>';
-  } else {
-    nc.innerHTML = unwatched.map(item => {
-      const ph = phases.find(p => p.items.includes(item));
-      return `
-        <div class="next-card" style="--accent:${ph?.accent || 'var(--red)'}"
-             onclick="showPage('watchlist')">
-          <div class="nc-phase" style="color:${ph?.accent || 'var(--red)'}">${ph?.label || ''}</div>
-          <div class="nc-title">${item.title}</div>
-          <div class="nc-meta">
-            <span>${typeEmoji(item.type)} ${typeLabel(item.type)}</span>
-            <span>${item.year}</span>
-          </div>
-        </div>`;
-    }).join('');
+  // up next: first unwatched in list order (hero) + the next five (queue)
+  const queue = nextUnwatched();
+  renderUpNext(queue[0] || null);
+  const rest = queue.slice(1, 6);
+  $('#next-cards').innerHTML = rest.length ? rest.map(item => {
+    const phase = PHASE_OF.get(item.id);
+    return `
+      <button type="button" class="queue-card" data-open="${item.id}" style="--phase-accent:${phase.accent}">
+        ${posterHTML(item)}
+        <span class="queue-title">${esc(item.title)}</span>
+        <span class="queue-meta">${typeLabel(item.type)} · ${esc(item.year)}</span>
+      </button>`;
+  }).join('') : '<p style="color:var(--text-2)">Nothing else queued.</p>';
+}
+
+let upNextId = null;
+let heroBackdrop = null;
+function renderUpNext(item) {
+  const card = $('#upnext-card');
+  const id = item ? item.id : '__done__';
+  if (id === upNextId) return;               // same title → keep the DOM (no image flicker)
+  upNextId = id;
+  const hadFocus = card.contains(document.activeElement);
+
+  if (!item) {
+    card.innerHTML = `<div class="upnext-done">🎉 YOU'VE WATCHED EVERYTHING — EXCELSIOR!</div>`;
+    setHeroBackdrop(null);
+    return;
   }
+  const phase = PHASE_OF.get(item.id);
+  const t = item.tmdb || {};
+  const facts = [typeLabel(item.type), item.year, t.runtime ? '~' + fmtRuntime(t.runtime) : ''].filter(Boolean);
+  card.style.setProperty('--phase-accent', phase.accent);
+  card.innerHTML = `
+    <button type="button" class="upnext-poster" data-open="${item.id}">
+      <span class="sr-only">${esc(item.title)}. Open details</span>
+      ${posterHTML(item, 'w780', true)}
+    </button>
+    <div class="upnext-body">
+      <div class="upnext-phase">${esc(phase.label)} · #${pad3(ORDER.get(item.id))}</div>
+      <h3 class="upnext-title">${esc(item.title)}</h3>
+      <div class="upnext-meta">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+      ${item.note ? `<p class="upnext-note">${esc(item.note)}</p>` : ''}
+      <div class="upnext-actions">
+        <button type="button" class="btn btn-gold" data-mark-next="${item.id}">${ICON.check} Mark watched</button>
+        <button type="button" class="btn btn-ghost" data-open="${item.id}">Details</button>
+      </div>
+    </div>`;
+  setHeroBackdrop(t.backdrop || null);
+  if (hadFocus) { const b = $('[data-mark-next]', card); if (b) b.focus(); }
+}
+
+function setHeroBackdrop(path) {
+  const img = $('#hero-bg-img');
+  if (path === heroBackdrop) return;
+  heroBackdrop = path;
+  img.classList.remove('is-loaded');
+  if (!path) { img.hidden = true; img.removeAttribute('src'); return; }
+  img.hidden = false;
+  img.src = `${TMDB_IMG}/w1280${path}`;
 }
 
 /* ════════════════════════════════════════════════════════
    RENDER — STATS
 ════════════════════════════════════════════════════════ */
+function daysUntil(dateStr) {
+  const target = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target - today) / 86400000);
+}
+
 function renderStats() {
-  const total   = countTotal();
-  const watched = countWatched();
-  const pct     = total ? Math.round((watched / total) * 100) : 0;
+  const total = countTotal(), watched = countWatched();
+  const pct = pctOf(watched, total);
 
-  document.getElementById('s-watched').textContent   = watched;
-  document.getElementById('s-films-w').textContent   = countTypeWatched('film');
-  document.getElementById('s-series-w').textContent  = countTypeWatched('series');
-  document.getElementById('s-cartoon-w').textContent = countTypeWatched('cartoon');
-  document.getElementById('s-pct').textContent       = pct + '%';
-  document.getElementById('s-left').textContent      = total - watched;
+  $('#s-watched').textContent   = watched;
+  $('#s-films-w').textContent   = countTypeWatched('film');
+  $('#s-series-w').textContent  = countTypeWatched('series');
+  $('#s-cartoon-w').textContent = countTypeWatched('cartoon');
+  $('#s-pct').textContent       = pct + '%';
+  $('#s-left').textContent      = total - watched;
 
-  // Phase breakdown
-  document.getElementById('phase-bdown').innerHTML = phases.map(p => {
-    const pw = p.items.filter(i => checked[i.id]).length;
-    const pt = p.items.length;
-    const pp = pt ? Math.round(pw / pt * 100) : 0;
-    return `
-      <div class="phase-s-card" style="--accent:${p.accent}">
-        <div class="phase-s-name">${p.fullLabel}</div>
-        <div class="phase-s-bar-wrap">
-          <div class="phase-s-bar-fill" style="width:${pp}%; background:${p.accent}"></div>
-        </div>
-        <div class="phase-s-meta">
-          <span>${pp}% complete</span>
-          <span>${pw} / ${pt}</span>
-        </div>
-      </div>`;
-  }).join('');
-
-  // Type breakdown
-  const types = [
-    { t:'film',    icon:'🎬', label:'Films'    },
-    { t:'series',  icon:'📺', label:'Series'   },
-    { t:'cartoon', icon:'🎞️', label:'Cartoons' },
-    { t:'short',   icon:'📹', label:'Shorts'   },
-  ];
-  document.getElementById('type-pills').innerHTML = types.map(({ t, icon, label }) => {
-    const tot = allItems().filter(i => i.type === t).length;
-    const wat = countTypeWatched(t);
-    return `
-      <div class="type-pill">
-        <div class="tp-icon">${icon}</div>
-        <div>
-          <div class="tp-num">${tot}</div>
-          <div class="tp-label">${label}</div>
-          <div class="tp-watched">${wat} watched</div>
-        </div>
-      </div>`;
-  }).join('');
-}
-
-/* ════════════════════════════════════════════════════════
-   NAV PERCENTAGE
-════════════════════════════════════════════════════════ */
-function updateNav() {
-  const total   = countTotal();
-  const watched = countWatched();
-  const pct     = total ? Math.round((watched / total) * 100) : 0;
-  document.getElementById('nav-pct').textContent = pct + '%';
-}
-
-function renderAll() {
-  renderHome();
-  renderWatchlist();
-  updateNav();
-}
-
-/* ════════════════════════════════════════════════════════
-   INTERACTIONS
-════════════════════════════════════════════════════════ */
-window.showPage = function(name) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('page-' + name).classList.add('active');
-  document.querySelector(`.nav-tab[data-page="${name}"]`)?.classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (name === 'stats') renderStats();
-  if (name === 'home')  renderHome();
-};
-
-window.togglePhase = function(id) {
-  const el = document.querySelector(`.phase[data-id="${id}"]`);
-  if (el) el.classList.toggle('open');
-};
-
-window.toggleItem = function(id) {
-  checked[id] = !checked[id];
-  save();
-
-  const el = document.getElementById('item-' + id);
-  if (el) el.classList.toggle('watched', !!checked[id]);
-
-  // Update the phase counter/bar without full re-render
-  const phaseEl = el?.closest('.phase');
-  if (phaseEl) {
-    const phase = phases.find(p => p.id === phaseEl.dataset.id);
-    if (phase) {
-      const pw  = phase.items.filter(i => checked[i.id]).length;
-      const pt  = phase.items.length;
-      const pct = pt ? Math.round(pw / pt * 100) : 0;
-      phaseEl.querySelector('.phase-count').textContent    = `${pw}/${pt}`;
-      phaseEl.querySelector('.mini-bar-fill').style.width  = pct + '%';
-    }
+  // hours
+  const rt = runtimeStats();
+  if (rt.known) {
+    $('#hours-grid').innerHTML = `
+      <div class="hours-cell"><strong>~${fmtHours(rt.watchedMin)}</strong><span>Hours watched</span></div>
+      <div class="hours-cell"><strong>~${fmtHours(rt.leftMin)}</strong><span>Hours left</span></div>`;
+    $('#hours-note').textContent = rt.unknown
+      ? `Based on ${rt.known} of ${total} titles. ${rt.unknown} have no runtime data yet and are not counted.`
+      : `Based on all ${total} titles.`;
+  } else {
+    $('#hours-grid').innerHTML = `
+      <div class="hours-cell"><strong>—</strong><span>Hours watched</span></div>
+      <div class="hours-cell"><strong>—</strong><span>Hours left</span></div>`;
+    $('#hours-note').textContent = 'No runtime data yet. Run tools/fetch-tmdb.mjs once to add it (see tools/README.md).';
   }
 
-  updateNav();
-  renderHome();
-  if (document.getElementById('page-stats').classList.contains('active')) renderStats();
-  if (checked[id]) showToast('✓ Marked as watched');
-};
+  // Doomsday countdown
+  const d = daysUntil(DOOMSDAY.date);
+  const nice = new Date(DOOMSDAY.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  let big, unit;
+  if (d > 0)      { big = d;      unit = d === 1 ? 'day until release' : 'days until release'; }
+  else if (d === 0) { big = '0';  unit = 'Release day — it opens today'; }
+  else            { big = -d;     unit = (-d === 1 ? 'day' : 'days') + ' since the scheduled release'; }
+  $('#doom-body').innerHTML = `
+    <div class="countdown"><span class="countdown-num">${big}</span><span class="countdown-unit">${unit}</span></div>
+    <p class="countdown-date">Scheduled release: ${nice}</p>`;
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+  // rank
+  const r = rankInfo();
+  $('#rank-body').innerHTML = `
+    <div class="rank-now">
+      <div class="rank-badge" aria-hidden="true">${r.idx + 1}</div>
+      <div>
+        <div class="rank-name">${esc(r.rank.name)}</div>
+        <div class="rank-next">${r.next ? `${r.toNext} more ${r.toNext === 1 ? 'title' : 'titles'} to reach ${esc(r.next.name)}` : 'Top rank reached.'}</div>
+      </div>
+    </div>
+    <ol class="ladder">
+      ${RANKS.map((x, i) => `<li class="${i < r.idx ? 'done' : i === r.idx ? 'now' : ''}"${i === r.idx ? ' aria-current="true"' : ''}>${esc(x.name)}<span class="ladder-at">${rankNeeds(x, total)} ${rankNeeds(x, total) === 1 ? 'title' : 'titles'}</span></li>`).join('')}
+    </ol>`;
+
+  // by type
+  $('#type-pills').innerHTML = TYPES.map(({ t, label }) => {
+    const tot = countType(t), wat = countTypeWatched(t), p = pctOf(wat, tot);
+    return `
+      <div>
+        <div class="type-row-top">
+          <span class="type-row-name">${typeIcon(t)}${label}</span>
+          <span class="type-row-count">${wat} / ${tot}</span>
+        </div>
+        <div class="bar${tot && wat === tot ? ' is-complete' : ''}" role="img" aria-label="${label}: ${p} percent watched"><i style="width:${p}%"></i></div>
+        <div class="type-row-sub">${p}% watched</div>
+      </div>`;
+  }).join('');
+
+  // by phase
+  $('#phase-bdown').innerHTML = phases.map(p => {
+    const { w, t, pct: pp } = phaseCounts(p);
+    return `
+      <div class="phase-s-card${w === t ? ' is-complete' : ''}" style="--phase-accent:${p.accent}">
+        <div class="phase-s-name">${esc(p.fullLabel)}</div>
+        <div class="bar" role="img" aria-label="${esc(p.label)}: ${pp} percent watched"><i style="width:${pp}%"></i></div>
+        <div class="phase-s-meta"><span>${pp}% complete</span><span>${w} / ${t}</span></div>
+      </div>`;
+  }).join('');
 }
 
-// Filter buttons
-document.querySelectorAll('.filter-btn[data-f]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn[data-f]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeFilter = btn.dataset.f;
-    renderWatchlist();
+/* ════════════════════════════════════════════════════════
+   DETAIL PANEL
+════════════════════════════════════════════════════════ */
+let currentDetail = null;
+let lastDetailId = null;
+let detailTrigger = null;
+
+function openDetail(id, trigger) {
+  const item = ITEM_BY_ID.get(id);
+  if (!item) return;
+  currentDetail = id;
+  lastDetailId = id;
+  detailTrigger = trigger || document.activeElement;
+  const phase = PHASE_OF.get(id);
+  const t = item.tmdb || {};
+
+  const facts = [
+    `<span class="fact">${typeLabel(item.type)}</span>`,
+    `<span class="fact">${esc(item.year)}</span>`,
+    t.runtime ? `<span class="fact">${t.episodes ? `${t.episodes} ep · ` : ''}~${fmtRuntime(t.runtime)}</span>` : '',
+    t.season ? `<span class="fact">Season ${t.season}</span>` : '',
+  ].join('');
+
+  const streams = (item.stream || []).length
+    ? `<div><div class="sheet-label">Where to watch</div><div class="sheet-streams">${(item.stream).map(s =>
+        `<a class="sbadge ${s}" href="${STREAM_URL[s]}${encodeURIComponent(item.title)}" target="_blank" rel="noopener noreferrer">${STREAM_LABEL[s]}<span class="sr-only"> (opens in a new tab)</span></a>`).join('')}</div></div>`
+    : '';
+
+  $('#detail-sheet').style.setProperty('--phase-accent', phase.accent);
+  $('#detail-body').innerHTML = `
+    <div class="sheet-art">${posterHTML(item, 'w780', true)}</div>
+    <div class="sheet-head">
+      <p class="sheet-kicker">${esc(phase.label)} · #${pad3(ORDER.get(id))}</p>
+      <h2 class="sheet-title" id="detail-title">${esc(item.title)}</h2>
+      <div class="facts">${facts}</div>
+    </div>
+    <div class="sheet-text">
+      ${t.overview ? `<p class="sheet-overview">${esc(t.overview)}</p>` : ''}
+      ${item.note ? `<p class="sheet-note">${esc(item.note)}</p>` : ''}
+      ${streams}
+      ${watchBtn(item)}
+      ${t.overview || t.poster ? '<p class="sheet-credit">Poster and synopsis from TMDB.</p>' : ''}
+    </div>`;
+
+  const dlg = $('#detail');
+  if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add('modal-open'); }
+}
+
+function closeDialog(dlg) { if (dlg.open) dlg.close(); }
+
+['detail', 'share-dialog'].forEach(id => {
+  const dlg = document.getElementById(id);
+  dlg.addEventListener('close', () => {
+    document.documentElement.classList.remove('modal-open');
+    if (id === 'detail') {
+      currentDetail = null;
+      const back = detailTrigger;
+      detailTrigger = null;
+      // the trigger may have been re-rendered (home queue) — find it again by id, else fall back to <main>
+      const again = back && back.isConnected ? back : (lastDetailId && document.querySelector(`[data-open="${lastDetailId}"]`));
+      (again || $('#main')).focus({ preventScroll: true });
+    }
   });
+  // click on the dim backdrop closes
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 });
 
-// Search
-let searchTimer;
-document.getElementById('search').addEventListener('input', e => {
+/* ════════════════════════════════════════════════════════
+   TOAST (+ undo)
+════════════════════════════════════════════════════════ */
+let toastTimer = 0;
+let undoAction = null;
+function showToast(msg, undo) {
+  const t = $('#toast');
+  $('#toast-msg').textContent = msg;
+  const btn = $('#toast-action');
+  undoAction = undo || null;
+  btn.hidden = !undo;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), undo ? 6000 : 2200);
+}
+$('#toast-action').addEventListener('click', () => {
+  const fn = undoAction;
+  undoAction = null;
+  $('#toast').classList.remove('show');
+  if (fn) fn();
+});
+
+/* ════════════════════════════════════════════════════════
+   ACTIONS
+════════════════════════════════════════════════════════ */
+function setWatchedMany(ids, value) {
+  const prev = {};
+  ids.forEach(id => { prev[id] = !!checked[id]; checked[id] = value; });
+  save();
+  return prev;
+}
+function restore(prev) {
+  Object.keys(prev).forEach(id => { checked[id] = prev[id]; });
+  save();
+  refreshAll();
+}
+
+window.toggleItem = function (id) {
+  const now = !checked[id];
+  const prev = setWatchedMany([id], now);
+  refreshAll();
+  if (now) showToast('✓ Marked as watched', () => restore(prev));
+};
+
+window.togglePhase = function (id) {
+  const phase = phases.find(p => p.id === id);
+  if (!phase) return;
+  const open = phaseOpen(phase);
+  if (ui.q) { if (open) searchCollapse.add(id); else searchCollapse.delete(id); }
+  else      { prefs.collapsed[id] = open; savePrefs(); }
+  const sec = document.getElementById('phase-' + id);
+  if (!sec) return;
+  $('.phase-toggle', sec).setAttribute('aria-expanded', String(!open));
+  $('.phase-body', sec).hidden = open;
+};
+
+function markPhase(id) {
+  const phase = phases.find(p => p.id === id);
+  if (!phase) return;
+  const ids = phase.items.map(i => i.id);
+  const target = !ids.every(isWatched);
+  const prev = setWatchedMany(ids, target);
+  refreshAll();
+  showToast(target ? `✓ ${phase.label}: all ${ids.length} marked watched` : `${phase.label} cleared`, () => restore(prev));
+}
+
+window.showPage = function (name, opts = {}) {
+  if (!document.getElementById('page-' + name)) name = 'home';
+  activePage = name;
+  $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+  $$('.nav-tab').forEach(t => {
+    if (t.dataset.page === name) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+  });
+  if (name === 'stats') renderStats();
+  if (name === 'home')  renderHome();
+  if (name === 'watchlist') measureSticky();
+  if (location.hash.slice(1) !== name) history[opts.replace ? 'replaceState' : 'pushState'](null, '', '#' + name);
+  if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'instant' });
+  document.title = ({ home: 'Marvel Universe — Complete Chronological Watchlist', watchlist: 'Watchlist · Marvel Universe', stats: 'Stats · Marvel Universe' })[name];
+};
+
+function gotoPhase(id) {
+  showPage('watchlist');
+  if (!document.getElementById('phase-' + id)) clearFilters();
+  const sec = document.getElementById('phase-' + id);
+  if (!sec) return;
+  if (prefs.collapsed[id]) { prefs.collapsed[id] = false; savePrefs(); renderWatchlist(); }
+  requestAnimationFrame(() => {
+    document.getElementById('phase-' + id).scrollIntoView({ block: 'start' });
+    $('.phase-toggle', document.getElementById('phase-' + id)).focus({ preventScroll: true });
+  });
+}
+
+function clearFilters() {
+  ui.q = ''; ui.universe = 'all'; ui.type = 'all'; ui.status = 'all';
+  $('#search').value = '';
+  $('#f-universe').value = 'all'; $('#f-type').value = 'all'; $('#f-status').value = 'all';
+  searchCollapse.clear();
+  renderWatchlist();
+}
+
+function setView(v) {
+  prefs.view = v === 'list' ? 'list' : 'grid';
+  savePrefs();
+  $$('.seg [data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === prefs.view)));
+  $$('.grid').forEach(g => g.classList.toggle('is-list', prefs.view === 'list'));
+}
+
+/* ════════════════════════════════════════════════════════
+   SHARE IMAGE (canvas, no poster art)
+════════════════════════════════════════════════════════ */
+async function drawShareImage(canvas) {
+  const W = 1080, H = 1350;
+  canvas.width = W; canvas.height = H;
+  const c = canvas.getContext('2d');
+  try {
+    await Promise.all([document.fonts.load('120px "Bebas Neue"'), document.fonts.load('600 30px Inter'), document.fonts.load('400 30px Inter')]);
+  } catch (e) {}
+  const DISPLAY = '"Bebas Neue", "Arial Narrow", Impact, sans-serif';
+  const BODY    = 'Inter, system-ui, sans-serif';
+  const spaced = (px) => { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; };
+
+  const total = countTotal(), watched = countWatched(), pct = pctOf(watched, total);
+  const complete = pct === 100;
+  const rank = rankInfo();
+  const rt = runtimeStats();
+
+  // background
+  c.fillStyle = '#07070b'; c.fillRect(0, 0, W, H);
+  let g = c.createRadialGradient(W * 0.8, -80, 40, W * 0.8, -80, 900);
+  g.addColorStop(0, 'rgba(216,31,38,0.55)'); g.addColorStop(1, 'rgba(216,31,38,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(0, H, 20, 0, H, 700);
+  g.addColorStop(0, 'rgba(245,197,66,0.12)'); g.addColorStop(1, 'rgba(245,197,66,0)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.strokeStyle = 'rgba(255,255,255,0.03)'; c.lineWidth = 2;
+  for (let x = -H; x < W; x += 28) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + H * 0.6, 0); c.stroke(); }
+  c.restore();
+
+  // header
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillStyle = '#ff4a50'; c.font = `700 24px ${BODY}`; spaced(7);
+  c.fillText('MY MARVEL PROGRESS', 72, 104);
+  c.fillStyle = '#fff'; c.font = `140px ${DISPLAY}`; spaced(4);
+  c.fillText('MARVEL UNIVERSE', 72, 236);
+  spaced(0);
+
+  // ring
+  const cx = 300, cy = 530, R = 175;
+  c.lineWidth = 34; c.lineCap = 'round';
+  c.strokeStyle = 'rgba(255,255,255,0.09)';
+  c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
+  if (pct > 0) {
+    const rg = c.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rg.addColorStop(0, complete ? '#f5c542' : '#d81f26'); rg.addColorStop(1, complete ? '#ffe08a' : '#ff4a50');
+    c.strokeStyle = rg;
+    c.beginPath(); c.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (pct / 100)); c.stroke();
+  }
+  c.textAlign = 'center';
+  c.fillStyle = complete ? '#f5c542' : '#fff'; c.font = `170px ${DISPLAY}`;
+  c.fillText(pct + '%', cx, cy + 50);
+  c.fillStyle = '#9f9bad'; c.font = `700 22px ${BODY}`; spaced(6);
+  c.fillText('COMPLETE', cx + 3, cy + 100); spaced(0);
+
+  // numbers beside ring
+  c.textAlign = 'left';
+  c.fillStyle = '#fff'; c.font = `130px ${DISPLAY}`;
+  c.fillText(String(watched), 560, 505);
+  const wNum = c.measureText(String(watched)).width;
+  c.fillStyle = '#c4bfb2'; c.font = `600 34px ${BODY}`;
+  c.fillText(`/ ${total} titles`, 560 + wNum + 14, 505);
+  c.fillStyle = '#9f9bad'; c.font = `500 28px ${BODY}`;
+  c.fillText(`${total - watched} left to go`, 560, 552);
+  if (rt.known) c.fillText(`~${fmtHours(rt.watchedMin)} hours watched`, 560, 596);
+
+  // rank pill (font shrinks until it fits the right-hand column)
+  const label = 'RANK · ' + rank.rank.name.toUpperCase();
+  let fs = 30;
+  spaced(2);
+  do { c.font = `700 ${fs}px ${BODY}`; fs -= 1; } while (c.measureText(label).width + 56 > W - 72 - 560 && fs > 14);
+  const pw = c.measureText(label).width + 56;
+  c.fillStyle = 'rgba(245,197,66,0.14)'; c.strokeStyle = '#f5c542'; c.lineWidth = 3;
+  roundRect(c, 560, 628, pw, 62, 31); c.fill(); c.stroke();
+  c.fillStyle = '#f5c542'; c.fillText(label, 588, 669); spaced(0);
+
+  // type tiles
+  const tiles = TYPES;
+  const tw = (W - 144 - 18 * 3) / 4;
+  tiles.forEach((tp, i) => {
+    const x = 72 + i * (tw + 18), y = 770;
+    c.fillStyle = 'rgba(255,255,255,0.05)'; c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 2;
+    roundRect(c, x, y, tw, 150, 22); c.fill(); c.stroke();
+    c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = `70px ${DISPLAY}`;
+    c.fillText(`${countTypeWatched(tp.t)}`, x + 22, y + 82);
+    const nw = c.measureText(`${countTypeWatched(tp.t)}`).width;
+    c.fillStyle = '#9f9bad'; c.font = `600 26px ${BODY}`;
+    c.fillText(`/${countType(tp.t)}`, x + 28 + nw, y + 82);
+    c.fillStyle = '#c4bfb2'; c.font = `700 20px ${BODY}`; spaced(3);
+    c.fillText(tp.label.toUpperCase(), x + 22, y + 124); spaced(0);
+  });
+
+  // phase bars
+  const top = 966, rowH = 20;
+  c.font = `600 17px ${BODY}`;
+  phases.forEach((p, i) => {
+    const y = top + i * rowH;
+    const { w, t, pct: pp } = phaseCounts(p);
+    c.textAlign = 'left'; c.fillStyle = '#c4bfb2'; c.font = `600 16px ${BODY}`;
+    let name = p.label;
+    while (c.measureText(name).width > 270 && name.length > 4) name = name.slice(0, -2);
+    c.fillText(name === p.label ? name : name + '…', 72, y + 14);
+    c.fillStyle = 'rgba(255,255,255,0.09)'; roundRect(c, 360, y + 2, 560, 11, 5.5); c.fill();
+    if (pp > 0) { c.fillStyle = w === t ? '#f5c542' : p.accent; roundRect(c, 360, y + 2, Math.max(11, 560 * pp / 100), 11, 5.5); c.fill(); }
+    c.textAlign = 'right'; c.fillStyle = w === t ? '#f5c542' : '#c4bfb2'; c.font = `700 16px ${BODY}`;
+    c.fillText(`${w}/${t}`, W - 72, y + 14);
+  });
+
+  // footer
+  c.textAlign = 'left'; c.fillStyle = '#9f9bad'; c.font = `500 22px ${BODY}`;
+  const url = (location.protocol === 'http:' || location.protocol === 'https:') ? location.host + location.pathname.replace(/index\.html$/, '') : 'Marvel Universe Watchlist';
+  c.fillText(url, 72, H - 54);
+  c.textAlign = 'right';
+  c.fillText(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), W - 72, H - 54);
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+async function openShare() {
+  const dlg = $('#share-dialog');
+  await drawShareImage($('#share-canvas'));
+  $('#share-native').hidden = !(navigator.canShare && navigator.share);
+  if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add('modal-open'); }
+}
+function canvasBlob(canvas) { return new Promise(res => canvas.toBlob(res, 'image/png')); }
+async function downloadShare() {
+  const blob = await canvasBlob($('#share-canvas'));
+  if (!blob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'marvel-progress.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function nativeShare() {
+  const blob = await canvasBlob($('#share-canvas'));
+  if (!blob) return;
+  const file = new File([blob], 'marvel-progress.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'My Marvel progress' });
+  } catch (e) { /* user cancelled */ }
+}
+
+/* ════════════════════════════════════════════════════════
+   EVENTS (delegated)
+════════════════════════════════════════════════════════ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-toggle],[data-open],[data-mark-phase],[data-mark-next],[data-phase-toggle],[data-goto-phase],[data-page],[data-view],[data-action],[data-close]');
+  if (!el) return;
+  const d = el.dataset;
+
+  if (d.toggle !== undefined)      return toggleItem(d.toggle);
+  if (d.markNext !== undefined)    return toggleItem(d.markNext);
+  if (d.open !== undefined)        return openDetail(d.open, el);
+  if (d.markPhase !== undefined)   return markPhase(d.markPhase);
+  if (d.phaseToggle !== undefined) return togglePhase(d.phaseToggle);
+  if (d.gotoPhase !== undefined)   return gotoPhase(d.gotoPhase);
+  if (d.page !== undefined)        return showPage(d.page);
+  if (d.view !== undefined)        return setView(d.view);
+  if (el.hasAttribute('data-close')) return closeDialog(el.closest('dialog'));
+  switch (d.action) {
+    case 'clear-filters':  return clearFilters();
+    case 'share':          return openShare();
+    case 'share-download': return downloadShare();
+    case 'share-native':   return nativeShare();
+  }
+});
+
+// filters
+let searchTimer = 0;
+$('#search').addEventListener('input', e => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
-    searchVal = e.target.value.trim();
+    ui.q = e.target.value.trim();
+    searchCollapse.clear();
     renderWatchlist();
-  }, 200);
+  }, 150);
+});
+UNIVERSES.forEach(u => $('#f-universe').insertAdjacentHTML('beforeend', `<option value="${u.id}">${esc(u.label)}</option>`));
+$('#f-universe').insertAdjacentHTML('afterbegin', '<option value="all">All universes</option>');
+$('#f-universe').value = 'all';
+if (Object.values(UNIVERSE_OF).includes('other')) $('#f-universe').insertAdjacentHTML('beforeend', '<option value="other">Other</option>');
+['universe', 'type', 'status'].forEach(k => $('#f-' + k).addEventListener('change', e => { ui[k] = e.target.value; renderWatchlist(); }));
+$('#clear-filters').addEventListener('click', clearFilters);
+$('#fb-toggle').addEventListener('click', e => {
+  const open = $('#fb-filters').classList.toggle('open');
+  e.currentTarget.setAttribute('aria-expanded', String(open));
+  measureSticky();
 });
 
-// Reset
-document.getElementById('reset-btn').addEventListener('click', () => {
+// reset (existing feature — still asks first)
+$('#reset-btn').addEventListener('click', () => {
   if (confirm('Clear ALL watch progress? This cannot be undone.')) {
     checked = {};
     save();
-    renderAll();
+    renderWatchlist();
+    refreshAll();
     showToast('Progress cleared');
   }
 });
 
-document.getElementById('footer-total').textContent = countTotal();
+// poster images: fade in on load, drop the <img> on error so the fallback card shows
+document.addEventListener('load', e => {
+  const t = e.target;
+  if (t.tagName === 'IMG' && t.hasAttribute('data-poster')) t.classList.add('is-loaded');
+  if (t.id === 'hero-bg-img') t.classList.add('is-loaded');
+}, true);
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t.tagName === 'IMG' && t.hasAttribute('data-poster')) t.remove();
+  if (t.id === 'hero-bg-img') { t.hidden = true; heroBackdrop = null; }
+}, true);
+
+// browser back/forward between tabs
+window.addEventListener('hashchange', () => {
+  const name = location.hash.slice(1);
+  if (['home', 'watchlist', 'stats'].includes(name) && name !== activePage) showPage(name, { keepScroll: true });
+});
+
+/* keep --sticky-offset in step with the nav + filter bar heights */
+function measureSticky() {
+  const nav = $('#topnav').offsetHeight;
+  const fb  = activePage === 'watchlist' ? $('#filterbar').offsetHeight : 0;
+  document.documentElement.style.setProperty('--sticky-offset', (nav + fb) + 'px');
+}
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(measureSticky);
+  ro.observe($('#topnav')); ro.observe($('#filterbar'));
+}
+window.addEventListener('resize', measureSticky);
 
 /* ════════════════════════════════════════════════════════
-   PARTICLE CANVAS BACKGROUND
+   PARTICLE CANVAS BACKGROUND (pauses when hidden / reduced motion)
 ════════════════════════════════════════════════════════ */
-(function() {
-  const canvas = document.getElementById('bg-canvas');
-  const ctx    = canvas.getContext('2d');
-  let W, H, particles = [];
+(function () {
+  const canvas = $('#bg-canvas');
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let W, H, particles = [], raf = 0, running = false;
 
   function resize() {
     W = canvas.width  = window.innerWidth;
     H = canvas.height = window.innerHeight;
+    particles = Array.from({ length: W < 640 ? 60 : 110 }, makeParticle);
+    if (!running) draw();
   }
-
   function makeParticle() {
     return {
-      x:  Math.random() * W,
-      y:  Math.random() * H,
-      r:  Math.random() * 1.2 + 0.2,
-      vx: (Math.random() - 0.5) * 0.12,
-      vy: (Math.random() - 0.5) * 0.12,
-      a:  Math.random() * 0.45 + 0.05,
+      x: Math.random() * W, y: Math.random() * H,
+      r: Math.random() * 1.2 + 0.2,
+      vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.12,
+      a: Math.random() * 0.45 + 0.05,
     };
   }
-
-  resize();
-  window.addEventListener('resize', resize);
-  for (let i = 0; i < 110; i++) particles.push(makeParticle());
-
-  function tick() {
+  function draw() {
     ctx.clearRect(0, 0, W, H);
     particles.forEach(p => {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0) p.x = W;
-      if (p.x > W) p.x = 0;
-      if (p.y < 0) p.y = H;
-      if (p.y > H) p.y = 0;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${p.a})`;
+      ctx.fillStyle = `rgba(255,255,255,${p.a})`;
       ctx.fill();
     });
-    requestAnimationFrame(tick);
   }
-  tick();
+  function step() {
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    });
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+  function start() { if (running || reduce.matches || document.hidden) return; running = true; raf = requestAnimationFrame(step); }
+  function stop()  { running = false; cancelAnimationFrame(raf); }
+
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  reduce.addEventListener && reduce.addEventListener('change', () => { if (reduce.matches) { stop(); draw(); } else start(); });
+  resize();
+  start();
 })();
 
 /* ════════════════════════════════════════════════════════
-   SPLASH → APP TRANSITION
+   INIT + SPLASH
 ════════════════════════════════════════════════════════ */
-window.addEventListener('load', () => {
-  renderAll();
-  setTimeout(() => {
-    document.getElementById('splash').classList.add('hidden');
-    document.getElementById('app').classList.add('visible');
-  }, 2800);
-});
+function revealApp() {
+  const splash = $('#splash');
+  splash.classList.add('hidden');
+  const app = $('#app');
+  app.removeAttribute('inert');
+  app.classList.add('visible');
+  try { sessionStorage.setItem('marvel-splash-seen', '1'); } catch (e) {}
+}
+
+(function init() {
+  $('#footer-total').textContent = countTotal();
+  setView(prefs.view);
+  renderWatchlist();
+  const start = location.hash.slice(1);
+  showPage(['home', 'watchlist', 'stats'].includes(start) ? start : 'home', { keepScroll: true, replace: true });
+  updateNav();
+
+  const skipSplash = document.documentElement.classList.contains('no-splash');
+  if (skipSplash) { $('#app').removeAttribute('inert'); return; }
+
+  // short splash; any tap / key skips it
+  let done = false;
+  const finish = () => { if (done) return; done = true; revealApp(); };
+  setTimeout(finish, 1300);
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, finish, { once: true }));
+  setTimeout(finish, 4000);   // failsafe
+})();
+
 </script>
 </body>
 </html>

@@ -1,0 +1,52 @@
+# Tools
+
+Developer scripts. **None of these are loaded by the website** — the site is still a single static `index.html` (no build step, login or backend).
+
+## 1. Add poster art (one-time, run on your own machine)
+
+`fetch-tmdb.mjs` looks up every title on [TMDB](https://www.themoviedb.org/) and writes poster / backdrop paths, a short overview and runtimes into the generated block of `index.html` (between `/* BEGIN TMDB DATA */` and `/* END TMDB DATA */`). It never touches the `phases` array.
+
+```bash
+# get a free key at https://www.themoviedb.org/settings/api  (v3 key or v4 read token both work)
+export TMDB_API_KEY=your_key_here
+node tools/fetch-tmdb.mjs --dry-run     # preview: writes nothing to index.html
+node tools/fetch-tmdb.mjs               # do it
+```
+
+Needs Node 18+. The key is read from the environment only — it is never written to `index.html`, the report or the cache. Don't commit it.
+
+**Matching is conservative.** A title is matched on normalised title + year + movie/TV type. Only exact matches are written. Anything uncertain or missing goes to `tools/tmdb-report.md` (git-ignored, regenerated every run) — nothing is guessed.
+
+**Reviewing the report.** For each probable or unmatched title the report shows the candidates and a ready-to-paste line. Check it against TMDB, then copy the lines you approve into `tools/tmdb-overrides.json`:
+
+```json
+{
+  "overrides": {
+    "p1-3":  { "type": "movie", "id": 1726 },
+    "p3b-9": { "type": "tv", "id": 1234, "season": 2 },
+    "sv9":   { "none": true }
+  }
+}
+```
+
+(`type` is `movie` or `tv`; `season` is optional; `{ "none": true }` means "TMDB has nothing for this" and stops it being listed. The ids above are only examples — use the lines the report gives you.)
+
+and re-run `node tools/fetch-tmdb.mjs` (cached responses make this fast). Repeat until the report is empty or you're happy with what's left; unmatched titles simply show the styled title card.
+
+**Other flags:** `--refresh` ignores the cache · `--only p1-1,p1-2` limits the run to some item ids · `--html path` targets another file.
+
+**Season items** (`— Season 2`, `(Eps 1–6)`…) get that season's poster and an episodes × runtime estimate. `p3b-4` (the whole-season "alternate numbering" entry) gets no runtime so Season 5 hours aren't counted twice.
+
+Then commit `index.html`. Images are loaded from `image.tmdb.org` at view time (w342 for cards, w780 for the detail panel); nothing is downloaded into the repo.
+
+## 2. Checks
+
+```bash
+node tools/verify-data.mjs          # every title/item still present, unchanged, same order; storage key unchanged
+node tools/test-fetch-tmdb.mjs      # tests the TMDB script against a mock server (no network, no key)
+node tools/e2e.mjs                  # browser checks + screenshots at 375/768/1440 (needs Playwright + Chromium)
+node tools/e2e.mjs --mock-posters   # same, with fake poster data injected (layout/CLS/lazy-load/fallback checks)
+node tools/e2e.mjs --images-only    # just the poster-image tests
+```
+
+`e2e.mjs` finds Playwright through `NODE_PATH`; if `axe-core` can be resolved it also runs the accessibility audit. Screenshots go to `tools/.e2e-out/` (override with `E2E_OUT=dir`).
