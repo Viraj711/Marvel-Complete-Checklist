@@ -116,7 +116,7 @@ export function expectedMedia(item, parsed) {
 /* ════════════════════════════════════════════════════════
    TMDB CLIENT (key from env, cached, polite to rate limits)
 ════════════════════════════════════════════════════════ */
-function makeClient({ key, refresh }) {
+export function makeClient({ key, refresh }) {
   const isBearer = /^eyJ/.test(key) && key.length > 60;
   const memo = new Map();
   fs.mkdirSync(CACHE_DIR, { recursive: true });

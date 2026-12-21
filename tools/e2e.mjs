@@ -54,6 +54,14 @@ function mockData() {
   });
   return out;
 }
+const mockWatch = () => {
+  const titles = {};
+  ITEMS.forEach((i, n) => {
+    const k = (i.type === 'film' || i.type === 'short' ? 'movie' : 'tv') + ':1';
+    titles[k] = { imdb: 'tt0000001', IN: { s: [1], r: [2] }, US: { s: [3, 1], b: [2] }, GB: { a: [1] } };
+  });
+  return { fetched: '2026-01-01', regions: ['IN', 'US', 'GB', 'CA', 'AU'], providers: { 1: { n: 'Mock Stream', l: null }, 2: { n: 'Mock Store', l: null }, 3: { n: 'Disney Plus', l: null } }, titles };
+};
 const posterSvg = (id, w, h) => {
   const hh = hue(id);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hh},60%,38%)"/><stop offset="1" stop-color="hsl(${(hh + 60) % 360},50%,12%)"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="52%" fill="#fff" font-size="${w / 7}" text-anchor="middle" font-family="sans-serif" opacity=".85">MOCK</text></svg>`;
@@ -67,6 +75,7 @@ const server = http.createServer((req, res) => {
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   let body = fs.readFileSync(f);
   if (MOCK && f.endsWith('index.html')) body = Buffer.from(body.toString().replace(/\/\* BEGIN TMDB DATA \*\/[\s\S]*?\/\* END TMDB DATA \*\//, () => '/* BEGIN TMDB DATA */' + JSON.stringify(mockData()) + '/* END TMDB DATA */'));   // swap whatever data is there for MOCK data
+  if (MOCK && f.endsWith('index.html')) body = Buffer.from(body.toString().replace(/\/\* BEGIN WATCH DATA \*\/[\s\S]*?\/\* END WATCH DATA \*\//, () => '/* BEGIN WATCH DATA */' + JSON.stringify(mockWatch()) + '/* END WATCH DATA */'));
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
   res.end(body);
 });
@@ -391,6 +400,78 @@ console.log('\nBehaviour');
     assert.equal(await page.getAttribute('.nav-tab[aria-current="page"]', 'data-page'), 'watchlist');
   });
   await t('no console errors during behaviour tests', async () => assert.deepEqual(problems, []));
+  await ctx.close();
+}
+
+/* ════════════════════════════════════════════════════════
+   3b. WHERE TO WATCH + IMDb
+════════════════════════════════════════════════════════ */
+console.log('\nWhere to watch & IMDb');
+{
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const tm = JSON.parse(html.match(/BEGIN TMDB DATA \*\/(\{[\s\S]*?\})\/\* END TMDB/)[1]);
+  const wm = JSON.parse(html.match(/BEGIN WATCH DATA \*\/(\{[\s\S]*?\})\/\* END WATCH/)[1]);
+  const haveWatch = !!wm.titles;
+  const { ctx, page, problems } = await newPage(VIEWPORTS[2]);
+  await goto(page, '#watchlist');
+
+  if (!MOCK && haveWatch) {
+    await t('data: every titled item resolves to watch data; nearly all have an IMDb id', async () => {
+      const ids = Object.keys(tm), have = ids.filter(id => wm.titles[`${tm[id].mediaType}:${tm[id].tmdbId}`]);
+      assert.equal(have.length, ids.length, 'items without watch data');
+      const imdb = ids.filter(id => (wm.titles[`${tm[id].mediaType}:${tm[id].tmdbId}`] || {}).imdb);
+      assert.ok(imdb.length >= ids.length - 6, `only ${imdb.length}/${ids.length} have IMDb ids`);
+    });
+  }
+  await t('detail panel: "Where to watch" with a region picker (5 regions)', async () => {
+    await page.click('.card[data-item="p1-1"] .card-art');
+    await page.waitForSelector('#detail[open]');
+    if (!MOCK && !haveWatch) return;
+    assert.equal(await page.$$eval('#region-select option', e => e.length), 5);
+    assert.ok((await page.textContent('#watch-list')).trim().length > 0);
+  });
+  await t('IMDb link: opens the title on imdb.com (or an IMDb title search when TMDB has no id)', async () => {
+    const href = await page.getAttribute('.imdb-btn', 'href');
+    assert.match(href, /^https:\/\/www\.imdb\.com\/(title\/tt\d+\/|find\/\?q=.+&s=tt)/);
+    if (MOCK || haveWatch) assert.match(href, /\/title\/tt\d+\//);
+    assert.equal(await page.getAttribute('.imdb-btn', 'target'), '_blank');
+    assert.match(await page.getAttribute('.imdb-btn', 'rel'), /noopener/);
+  });
+  if (MOCK) {
+    await t('changing region updates the detail list and the card chips, and is remembered', async () => {
+      await page.selectOption('#region-select', 'US');
+      assert.match(await page.textContent('#watch-list'), /Disney Plus/);
+      await page.selectOption('#region-select', 'IN');
+      assert.match(await page.textContent('#watch-list'), /Mock Stream/);
+      await page.selectOption('#region-select', 'US');
+      await page.keyboard.press('Escape');
+      assert.match(await page.textContent('.card[data-item="p1-1"] .card-streams'), /Disney\+/);   // "Disney Plus" is shortened
+      await page.reload(); await page.waitForSelector('#app:not([inert])');
+      assert.match(await page.textContent('.card[data-item="p1-1"] .card-streams'), /Disney\+/);
+    });
+  }
+  await t('card chips link to the title\'s TMDB "where to watch" page, never to the old stale search URLs', async () => {
+    await page.waitForSelector('.card');
+    const hrefs = await page.$$eval('.card .sbadge', e => e.map(a => a.href));
+    if (MOCK || haveWatch) { assert.ok(hrefs.length > 20, 'few chips'); hrefs.forEach(h => assert.match(h, /^https:\/\/www\.themoviedb\.org\/(movie|tv)\/\d+\/watch\?locale=[A-Z]{2}$/)); }
+    assert.equal(await page.$$eval('a[href*="jiocinema"], a[href*="hotstar.com"]', e => e.length), 0);
+  });
+  await t('every detail panel has an IMDb link (sampled across all phases)', async () => {
+    await page.reload(); await page.waitForSelector('#app:not([inert])');
+    const sample = ITEMS.filter((_, i) => i % 9 === 0).map(i => i.id);
+    for (const id of sample) {
+      await page.evaluate(i => document.querySelector(`.card[data-item="${i}"] .card-art`).click(), id);
+      await page.waitForSelector('#detail[open]');
+      assert.match(await page.getAttribute('.imdb-btn', 'href'), /^https:\/\/www\.imdb\.com\//, id);
+      await page.keyboard.press('Escape');
+    }
+  });
+  await t('footer credits JustWatch next to TMDB', async () => {
+    const txt = await page.textContent('.footer');
+    assert.match(txt, /JustWatch/);
+    assert.ok(await page.$('.footer a[href="https://www.justwatch.com/"]'));
+  });
+  await t('no console errors', async () => assert.deepEqual(problems.filter(p => !/tmdb\.org/.test(p)), []));
   await ctx.close();
 }
 
