@@ -42,7 +42,7 @@ Then commit `index.html`. Images are loaded from `image.tmdb.org` at view time (
 ## 2. Checks
 
 ```bash
-node tools/verify-data.mjs          # every title/item still present, unchanged, same order; storage key unchanged
+node tools/verify-data.mjs          # every ORIGINAL title/item still present, unchanged, same order (only the ADDED/CHANGED lists in the script may differ); storage key unchanged
 node tools/test-fetch-tmdb.mjs      # tests the TMDB script against a mock server (no network, no key)
 node tools/e2e.mjs                  # browser checks + screenshots at 375/768/1440 (needs Playwright + Chromium)
 node tools/e2e.mjs --mock-posters   # same, with fake poster data injected (layout/CLS/lazy-load/fallback checks)

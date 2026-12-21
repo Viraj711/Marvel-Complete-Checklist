@@ -1635,11 +1635,14 @@ const TMDB_DATA = /* BEGIN TMDB DATA */{
   "p5-17": {"mediaType":"movie","tmdbId":986056,"poster":"/hqcexYHbiTBfDIdDWxrxPtVndBX.jpg","backdrop":"/rthMuZfFv4fqEU4JVbgSW9wQ8rs.jpg","overview":"After finding themselves ensnared in a death trap, seven disillusioned castoffs must embark on a dangerous mission that will force them to confront the darkest corners of their pasts.","runtime":127},
   "p5-18": {"mediaType":"tv","tmdbId":114471,"poster":"/dOh6MJpdlQhYpLBhzhNQeYGKTZ5.jpg","backdrop":"/vno2LrEQr3lTOk3U1G1ihZsy64b.jpg","overview":"After the events of Black Panther: Wakanda Forever, technology is pitted against magic when Riri Williams, a young, genius inventor determined to make her mark on the world, returns to her hometown of Chicago.","runtime":305,"episodes":6},
   "p6-1": {"mediaType":"movie","tmdbId":617126,"poster":"/nf5qaSEvyYSNeFH0YhSs5EsBLX9.jpg","backdrop":"/s94NjfKkcSczZ1FembwmQZwsuwY.jpg","overview":"Against the vibrant backdrop of a 1960s-inspired, retro-futuristic world, Marvel's First Family is forced to balance their roles as heroes with the strength of their family bond, while defending Earth from a ravenous space god called Galactus and his enigmatic Herald, Silver Surfer.","runtime":115},
+  "p6-9": {"mediaType":"tv","tmdbId":138505,"poster":"/mwKj9ERGFXsWot0nXgQ5yMQf9I7.jpg","backdrop":"/lxQMxqao3vs2ehxESrkQU6acU86.jpg","overview":"After the Avengers are overtaken by a zombie plague, a desperate group of survivors discover the key to bringing an end to the super-powered undead, racing across a dystopian landscape and risking life and limb to save their world.","runtime":137,"episodes":4},
   "p6-2": {"mediaType":"tv","tmdbId":202555,"poster":"/timvsedxh5ce795tsv6EDTZmmXW.jpg","backdrop":"/qrTAc0ZtQ859Qu5O8cixJzNJpQs.jpg","overview":"Mayor Wilson Fisk crushes New York City underfoot as he hunts down public enemy number one, the Hell's Kitchen vigilante known as Daredevil. But beneath the horned mask, Matt Murdock will try to fight back from the shadows to tear down the Kingpin's corrupt empire and redeem his home. Resist. Rebel. Rebuild.","season":2,"runtime":413,"episodes":8},
   "p6-3": {"mediaType":"movie","tmdbId":1439930,"poster":"/qQclTgLMDvGBuUBFGHRipxkEwWR.jpg","backdrop":"/qO55CD8tgVL1T4WKn6zYFFiD6lL.jpg","overview":"As Frank Castle searches for meaning beyond revenge, an unexpected force pulls him back into the fight.","runtime":51},
   "p6-4": {"mediaType":"movie","tmdbId":969681,"poster":"/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg","backdrop":"/subj7knTn4DeS6KS7qI66EQKe9i.jpg","overview":"Fighting crime full-time as Spider-Man in a world that doesn't remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control.","runtime":145},
+  "p6-8": {"mediaType":"tv","tmdbId":213375,"poster":"/WGyAyBPncfuu8MZhLY9RtfZPM0.jpg","backdrop":"/v50p9hearMiu6BlYfp4O7FACmXl.jpg","overview":"With a bounty on his head, Vision must confront his nature and resist Ultron's influence to survive.","runtime":451,"episodes":8},
   "p6-5": {"mediaType":"movie","tmdbId":1003596,"poster":"/jzPwsojjFStf5lR5Nm07w2hH56G.jpg","backdrop":"/tXNt66khUBZcusc22INKCeGRr4l.jpg","overview":"Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.","runtime":152},
   "p6-6": {"mediaType":"tv","tmdbId":198178,"poster":"/2XSHwBHIvIDPpbcH4ntQIItlThG.jpg","backdrop":"/ldz9THIHaV4orMsUrPT1nlQF51T.jpg","overview":"Simon and Trevor, two actors at opposite ends of their careers, chase life-changing roles.","runtime":267,"episodes":8},
+  "p6-10": {"mediaType":"tv","tmdbId":138503,"poster":"/rAgl03cfcLgPSzeozownXAdhDkw.jpg","backdrop":"/kkT2B2gmynoh9kZMo1gromLNeqy.jpg","overview":"Spider-Man swings into Sophomore year as sinister forces gather, including an evil alien symbiote! But Peter is not alone as Lonnie, Harry, Nico, and Gwen Stacy are each thrust into their own transformations – testing loyalties and forging new destinies.","season":2},
   "p6-7": {"mediaType":"movie","tmdbId":1003598,"poster":"/f0YBuh4hyiAheXhh4JnJWoKi9g5.jpg","backdrop":"/rytc6Lf4447C0CDncwFa4gxe0vY.jpg","overview":"An upcoming film in Phase Six of the Marvel Cinematic Universe (MCU) and the finale of The Multiverse Saga. TBA."}
 }/* END TMDB DATA */;
 
@@ -1681,11 +1684,12 @@ const STREAM_SHORT = {
 };
 
 /* ════════════════════════════════════════════════════════
-   ALL DATA — 190 ITEMS — COMPLETE CHRONOLOGICAL ORDER
+   ALL DATA — 193 ITEMS — COMPLETE CHRONOLOGICAL ORDER
    Covers every phase from the original file + user's
    updated chronological list + Phase 6 upcoming titles.
-   (Item data below is unchanged. Do not reorder or rename:
-   saved progress is keyed by item id.)
+   (Original items keep their ids, titles and relative order; later
+   additions and year fixes are listed in tools/verify-data.mjs.
+   Do not reorder or rename: saved progress is keyed by item id.)
 ════════════════════════════════════════════════════════ */
 const phases = [
 
@@ -1969,7 +1973,7 @@ const phases = [
       { id:'sv6', type:'film', title:'Madame Web',                         year:'2024', stream:['sony','prime'] },
       { id:'sv7', type:'film', title:'Venom: The Last Dance',              year:'2024', stream:['sony','prime'] },
       { id:'sv8', type:'film', title:'Kraven the Hunter',                  year:'2024', stream:['sony','prime'] },
-      { id:'sv9', type:'film', title:'Spider-Man: Beyond the Spider-Verse',year:'TBA',  note:'Upcoming — Miles Morales finale',           stream:[] },
+      { id:'sv9', type:'film', title:'Spider-Man: Beyond the Spider-Verse',year:'2027',  note:'Upcoming — Miles Morales finale',           stream:[] },
     ]
   },
 
@@ -2018,7 +2022,7 @@ const phases = [
       { id:'p5-8',  type:'cartoon', title:"X-Men '97",                             year:'2024', note:'Disney+. Direct sequel to the 90s cartoon. PHENOMENAL.', stream:['disney'] },
       { id:'p5-9',  type:'series',  title:'Agatha All Along',                      year:'2024', note:'Disney+. WandaVision spin-off.',                stream:['disney'] },
       { id:'p5-10', type:'cartoon', title:'Your Friendly Neighborhood Spider-Man', year:'2025', note:'Disney+. Animated MCU Spider-Man.',             stream:['disney'] },
-      { id:'p5-11', type:'cartoon', title:'Eyes of Wakanda',                       year:'2024', note:'Disney+. Animated anthology.',                  stream:['disney'] },
+      { id:'p5-11', type:'cartoon', title:'Eyes of Wakanda',                       year:'2025', note:'Disney+. Animated anthology.',                  stream:['disney'] },
       { id:'p5-12', type:'film',    title:'Deadpool & Wolverine',                  year:'2024', note:'Deadpool enters the MCU. Hugh Jackman returns.',stream:['disney'] },
       { id:'p5-13', type:'series',  title:'What If…? — Season 3',                  year:'2024', note:'Disney+.',                                     stream:['disney'] },
       { id:'p5-15', type:'film',    title:'Captain America: Brave New World',      year:'2025', note:'Sam Wilson as Cap. Red Hulk.',                  stream:['disney'] },
@@ -2037,11 +2041,14 @@ const phases = [
     era: '2025–2027',
     items: [
       { id:'p6-1', type:'film',   title:'The Fantastic Four: First Steps', year:'2025', note:'Pedro Pascal as Reed Richards. Galactus arrives.',  stream:['disney'] },
+      { id:'p6-9', type:'cartoon',title:'Marvel Zombies',                  year:'2025', note:'Disney+. Animated, 4 episodes.',                    stream:['disney'] },
       { id:'p6-2', type:'series', title:'Daredevil: Born Again — Season 2',year:'2026', note:'Disney+.',                                          stream:['disney'] },
       { id:'p6-3', type:'series', title:'Special: The Punisher — One Last Kill', year:'2026', note:'Jon Bernthal. Marvel Spotlight.',             stream:['disney'] },
       { id:'p6-4', type:'film',   title:'Spider-Man: Brand New Day',       year:'2026', note:"Tom Holland's 4th solo film.",                      stream:['disney','sony'] },
+      { id:'p6-8', type:'series', title:'VisionQuest',                     year:'2026', note:'Disney+. Paul Bettany as Vision.',                  stream:['disney'] },
       { id:'p6-5', type:'film',   title:'Avengers: Doomsday',              year:'2026', note:'RDJ as Doctor Doom. Russo Brothers return.',        stream:['disney'] },
-      { id:'p6-6', type:'series', title:'Wonder Man',                      year:'2027', note:'Disney+.',                                          stream:['disney'] },
+      { id:'p6-6', type:'series', title:'Wonder Man',                      year:'2026', note:'Disney+.',                                          stream:['disney'] },
+      { id:'p6-10',type:'cartoon',title:'Your Friendly Neighborhood Spider-Man — Season 2', year:'2027', note:'Disney+. Animated MCU Spider-Man.', stream:['disney'] },
       { id:'p6-7', type:'film',   title:'Avengers: Secret Wars',           year:'2027', note:'The grand finale of the Multiverse Saga.',          stream:['disney'] },
     ]
   },

@@ -66,7 +66,7 @@ const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
   let body = fs.readFileSync(f);
-  if (MOCK && f.endsWith('index.html')) body = Buffer.from(body.toString().replace('/* BEGIN TMDB DATA */{}/* END TMDB DATA */', () => '/* BEGIN TMDB DATA */' + JSON.stringify(mockData()) + '/* END TMDB DATA */'));
+  if (MOCK && f.endsWith('index.html')) body = Buffer.from(body.toString().replace(/\/\* BEGIN TMDB DATA \*\/[\s\S]*?\/\* END TMDB DATA \*\//, () => '/* BEGIN TMDB DATA */' + JSON.stringify(mockData()) + '/* END TMDB DATA */'));   // swap whatever data is there for MOCK data
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
   res.end(body);
 });
@@ -124,7 +124,7 @@ console.log('\nOld saved progress');
   await t('old-format progress ({id:true}) is read; stale ids are ignored', async () => {
     assert.equal(await page.textContent('#h-watched'), String(EXPECT_WATCHED));
     assert.equal(await page.textContent('#nav-pct'), '3%');
-    assert.equal(await page.textContent('#h-total'), '190');
+    assert.equal(await page.textContent('#h-total'), String(ITEMS.length));
   });
   await t('progress was NOT rewritten or migrated on load', async () => {
     assert.deepEqual(await stored(page), OLD_PROGRESS);
@@ -184,14 +184,14 @@ for (const vp of VIEWPORTS) {
     const want = vp.w < 600 ? [2] : vp.w < 1100 ? [3, 4] : [5, 6];
     assert.ok(want.includes(cols), `${cols} columns at ${vp.w}px`);
   });
-  await t('every one of the 190 items is rendered exactly once', async () => {
+  await t(`every one of the ${ITEMS.length} items is rendered exactly once`, async () => {
     const ids = await page.$$eval('.card', els => els.map(e => e.dataset.item));
-    assert.equal(ids.length, 190);
+    assert.equal(ids.length, ITEMS.length);
     assert.deepEqual([...ids].sort(), ITEMS.map(i => i.id).sort());
   });
-  await t('order numbers are stable 1..190 in list order', async () => {
+  await t('order numbers are stable 1..N in list order', async () => {
     const nums = await page.$$eval('.card .chip-order', els => els.map(e => +e.textContent));
-    assert.deepEqual(nums, Array.from({ length: 190 }, (_, i) => i + 1));
+    assert.deepEqual(nums, Array.from({ length: ITEMS.length }, (_, i) => i + 1));
   });
   await t('poster boxes are 2:3 and fixed (no layout shift from images)', async () => {
     const r = await page.$$eval('.card .poster', els => els.slice(0, 12).map(e => { const b = e.getBoundingClientRect(); return b.height / b.width; }));
@@ -325,11 +325,12 @@ console.log('\nBehaviour');
     const ids = await page.$$eval('.card', e => e.map(x => x.dataset.item).sort());
     assert.deepEqual(ids, ['p1-1', 'p1-9', 'p3b-7']);
   });
-  await t('"Clear filters" restores all 190', async () => { await page.click('#clear-filters'); assert.equal(await page.$$eval('.card', e => e.length), 190); });
-  await t('universe filter: MCU → 108, Sony → 14, Fox → 17, Animated → 38, Pre-MCU → 13', async () => {
-    const want = { mcu: 108, sony: 14, fox: 17, animated: 38, legacy: 13 };
-    for (const [u, n] of Object.entries(want)) { await page.selectOption('#f-universe', u); assert.equal(await page.$$eval('.card', e => e.length), n, u); }
-    await page.click('#clear-filters');
+  await t('"Clear filters" restores all items', async () => { await page.click('#clear-filters'); assert.equal(await page.$$eval('.card', e => e.length), ITEMS.length); });
+  await t('universe filter: MCU → 111, Sony → 14, Fox → 17, Animated → 38, Pre-MCU → 13 (193 in total)', async () => {
+    const want = { mcu: 111, sony: 14, fox: 17, animated: 38, legacy: 13 };
+    try {
+      for (const [u, n] of Object.entries(want)) { await page.selectOption('#f-universe', u); assert.equal(await page.$$eval('.card', e => e.length), n, u); }
+    } finally { await page.click('#clear-filters'); }   // never leave a filter on for the tests that follow
   });
   await t('search matches title, year and note (as before)', async () => {
     await page.fill('#search', 'iron man'); await page.waitForTimeout(300);
@@ -342,7 +343,7 @@ console.log('\nBehaviour');
     await page.fill('#search', 'zzzz-nothing'); await page.waitForTimeout(300);
     assert.ok(await page.isVisible('.empty'));
     await page.fill('#search', ''); await page.waitForTimeout(300);
-    assert.equal(await page.$$eval('.card', e => e.length), 190);
+    assert.equal(await page.$$eval('.card', e => e.length), ITEMS.length);
   });
 
   await t('phase header shows "x / y"; Mark phase watched + Undo', async () => {
